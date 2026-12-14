@@ -5,6 +5,7 @@
 !/.nojekyll
 !/index.html
 !/vendor/
+!/assets/
 !/README.md
 
 # 金鑰與本機設定（保險起見再列一次）

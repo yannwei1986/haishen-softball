@@ -12,7 +12,7 @@
 <meta name="claude:search" content="A softball baserunning decision trainer in 3D and WebXR virtual reality. You stand on a base as the runner, watch the pitch and the hit, and choose run, hold, tag up, halfway or freeze before time runs out, then see the outcome and the rule behind it. Seven lessons cover force plays, fly balls, two-out running, reading the third-base coach, where to throw on defense and a game-speed test, in English or Traditional Chinese. Works with a mouse or touch, or with Meta Quest controllers in VR.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0e3b2c;--ink:#f6f4ec;--acc:#e6f24a;--clay:#d9773e;--panel:rgba(10,44,33,.93);--line:rgba(255,255,255,.18)}
 *{box-sizing:border-box;min-width:0}
@@ -33,7 +33,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 24px "Barlow Condensed",sans-serif;background:var(--panel);padding:14px 22px;border-radius:12px;text-align:center;max-width:calc(100% - 32px)}
 #load small{display:block;font:400 14px Barlow,sans-serif;color:#cfe0d6;margin-top:4px}
 #sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,20,14,.6);padding:16px}
-#sheet[hidden]{display:none}
+#shot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,20,14,.88);padding:16px;z-index:5}#shot[hidden]{display:none}#namebox{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,20,14,.9);padding:24px;z-index:6}#namebox[hidden]{display:none}#sharebox{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,20,14,.9);padding:24px;z-index:6}#sharebox[hidden]{display:none}#sharebox textarea{font:500 17px Barlow,"Noto Sans TC",sans-serif;width:min(340px,100%);padding:10px;border-radius:10px;border:2px solid var(--acc);background:#0c3326;color:var(--ink);resize:none}#sharebox div{display:flex;gap:12px}#shline{background:#06c755;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;text-decoration:none;font-size:17px}#namebox label{font-size:19px;text-align:center}#namebox input{font:600 24px Barlow,"Noto Sans TC",sans-serif;width:min(320px,100%);padding:10px 14px;border-radius:10px;border:2px solid var(--acc);background:#0c3326;color:var(--ink);text-align:center}#namebox div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#nmok{background:var(--acc);color:#10261d;font-weight:700}#shot img{max-width:100%;max-height:70vh;border-radius:14px}#shot p{margin:0;font-size:18px;text-align:center}#shot .row{display:flex;gap:12px}#shsave{background:var(--acc);color:#10261d;font-weight:700;padding:10px 18px;border-radius:12px;text-decoration:none;font-size:17px}
+#sheet[hidden]{display:none}body.noxr #sh-vr{display:none}
 #sheet .in{background:#0c3326;border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:100%;overflow:auto;padding:22px 24px}
 #sheet h2{font:700 32px/1.05 "Barlow Condensed","Noto Sans TC",sans-serif;margin:0 0 6px}
 #sheet h3{font:700 20px/1.2 "Barlow Condensed","Noto Sans TC",sans-serif;margin:18px 0 6px;color:var(--acc)}
@@ -43,10 +44,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #sheet .note{font-size:14px;color:#cfe0d6;margin-top:16px}
 #sheet .row{display:flex;justify-content:flex-end;margin-top:16px}
 body.vr #bar,body.vr #sheet{display:none}
-@media(max-width:600px){#brand{display:none}#ctrls{margin-left:auto}button{padding:0 12px;font-size:15px}}
+#hud{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);background:rgba(16,38,29,.82);color:var(--ink);font:700 16px/1.3 Barlow,"Noto Sans TC",sans-serif;padding:6px 14px;border-radius:18px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s;opacity:0}#hud.on{opacity:1}#hud b{color:#ff6b5b;letter-spacing:1px}#toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 112px);transform:translateX(-50%);background:rgba(16,38,29,.94);color:var(--ink);font:600 16px Barlow,"Noto Sans TC",sans-serif;padding:10px 18px;border-radius:14px;border:2px solid var(--acc);max-width:calc(100% - 40px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:7;white-space:pre-wrap;text-align:center}#toast.on{opacity:1}#hud i{font-style:normal;opacity:.6;margin:0 4px}#hud em{font-style:normal;color:var(--acc);font-weight:800}#hud.pulse{animation:hudp .6s ease-out}@keyframes hudp{0%{transform:translateX(-50%) scale(1.25);box-shadow:0 0 0 3px var(--acc)}100%{transform:translateX(-50%) scale(1);box-shadow:0 0 0 0 transparent}}body.vr #hud{display:none}
+#skip{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(16,38,29,.78);color:var(--ink);font:600 15px Barlow,"Noto Sans TC",sans-serif;padding:7px 16px;border-radius:20px;pointer-events:none;transition:opacity .3s;opacity:0}#skip.on{opacity:1}body.vr #skip{display:none}
+@media(max-width:600px){#brand{display:none}#ctrls{flex:1;justify-content:flex-end}#back{margin-right:auto}body.inlesson #vr,body.noxr #vr{display:none}button{padding:0 12px;font-size:15px}}
 </style>
 <script>
-window.addEventListener('error',e=>{const l=document.getElementById('load');if(l){l.hidden=false;l.textContent='Something went wrong: '+(e.message||'script error')}});
+/* 只在開機前、而且是本站自己的程式出錯才顯示；LINE 瀏覽器自己注入的腳本錯誤不要擋住畫面 */
+window.addEventListener('error',e=>{if(window.__booted||(e.filename&&!e.filename.startsWith(location.origin)))return;const l=document.getElementById('load');if(l){l.hidden=false;l.textContent='載入失敗，請關掉頁面重開（'+(e.message||'script error')+'）'}});
 </script>
 </head>
 <body>
@@ -54,21 +58,19 @@ window.addEventListener('error',e=>{const l=document.getElementById('load');if(l
 <header id="bar">
   <div id="brand"><h1 data-zh="跑壘判斷力">Baserunning IQ</h1><p data-zh="壘球跑壘判斷訓練（VR／電腦／手機）">Softball baserunning trainer · VR, laptop or phone</p></div>
   <div id="ctrls">
+    <button id="back" type="button" data-zh="‹ 回選單" hidden>‹ Menu</button>
     <button id="lang" type="button">中文</button>
+    <button id="mute" type="button" aria-label="Sound">🔊</button>
     <button id="help" type="button" data-zh="怎麼玩">How to play</button>
     <button id="vr" type="button" class="off">VR</button>
   </div>
 </header>
+<div id="sharebox" hidden><textarea id="shtx" readonly rows="4"></textarea><div><a id="shline" target="_blank" rel="noopener" data-zh="傳到 LINE">Send via LINE</a><button type="button" id="shcp" data-zh="複製文字">Copy</button><button type="button" id="shx" data-zh="關閉">Close</button></div></div><form id="namebox" hidden><label for="nm" data-zh="嫁禍卡上要寫誰？（名字或背號，可留空）">Whose card is this? (name or number, optional)</label><input id="nm" maxlength="12" autocomplete="nickname" enterkeyhint="done"><div><button type="button" id="nmx" data-zh="取消">Cancel</button><button type="button" id="nmskip" data-zh="不寫，直接分享">Skip</button><button type="submit" id="nmok" data-zh="分享">Share</button></div></form>
+<div id="shot" hidden><img alt=""><p data-zh="長按圖片 → 儲存或分享到 LINE 群組">Long-press the image to save or share it</p><div class="row"><a id="shsave" download="blame-card.png" data-zh="儲存圖片">Save image</a><button type="button" data-zh="關閉">Close</button></div></div>
 <div id="load">Loading the field…<small>Three.js and fonts, about 1 MB</small></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
   <div class="in">
     <h2 id="sh-t" data-zh="怎麼玩">How to play</h2>
-    <h3 data-zh="在 Meta Quest 上">On Meta Quest</h3>
-    <ol>
-      <li data-zh="用 Quest 內建的瀏覽器打開這個訓練頁面的網址。">Open this trainer's web address in the Quest's built-in Browser.</li>
-      <li data-zh="按右上角的「進入 VR」。你會站在壘包上當跑者。">Press Enter VR at the top right. You'll be standing on a base as the runner.</li>
-      <li data-zh="用任一手把指向按鈕、扣下扳機選擇，也可以直接按 A、B、X。">Point either controller at a button and pull the trigger, or press A, B or X.</li>
-    </ol>
     <h3 data-zh="在電腦或手機上">On a laptop or phone</h3>
     <ol>
       <li data-zh="拖曳畫面環顧四周（球打到身後時要轉頭看）。">Drag to look around. Turn to follow balls hit behind you.</li>
@@ -87,6 +89,12 @@ window.addEventListener('error',e=>{const l=document.getElementById('load');if(l
       <li data-zh="守備判斷：球到你手上，選要傳哪個壘。">Defense: the ball is yours. Pick the base to throw to.</li>
       <li data-zh="實戰速度測驗：畫面不放慢，1.8 秒內決定。十題全對拿「嫁禍卡」。">Game-speed test: no slow motion, 1.8 s to decide. Ten for ten earns a Blame Card.</li>
     </ol>
+    <div id="sh-vr"><h3 data-zh="在 Meta Quest 上">On Meta Quest</h3>
+    <ol>
+      <li data-zh="用 Quest 內建的瀏覽器打開這個訓練頁面的網址。">Open this trainer's web address in the Quest's built-in Browser.</li>
+      <li data-zh="按右上角的「進入 VR」。你會站在壘包上當跑者。">Press Enter VR at the top right. You'll be standing on a base as the runner.</li>
+      <li data-zh="用任一手把指向按鈕、扣下扳機選擇，也可以直接按 A、B、X。">Point either controller at a button and pull the trigger, or press A, B or X.</li>
+    </ol></div>
     <p class="note" data-zh="以一般慢速壘球規則為準。盜壘、離壘與本壘衝刺線等規定，請依你們聯盟的地方規則調整。">Based on common slow-pitch rules. Check your league's local rules on stealing, leading off and the commitment line at home.</p>
     <div class="row"><button id="close" type="button" data-zh="關閉">Close</button></div>
   </div>
@@ -98,7 +106,7 @@ const $=s=>document.querySelector(s);
 const V3=THREE.Vector3, DEG=Math.PI/180;
 
 /* ---------------- text ---------------- */
-let lang='en', best={}, cards=0;
+let lang='en', best={}, cards=0, miss={}, holder='', days=[], got={}, wdays=[], lastCard=null;
 const tx=o=>o==null?'':(typeof o==='string'?o:(o[lang]??o.en));
 const S={
  title:{en:'Baserunning IQ',zh:'跑壘判斷力'},
@@ -112,6 +120,7 @@ const S={
  watch:{en:'Watch the right call',zh:'看正確示範'},
  watchAgain:{en:'Watch again',zh:'再看一次'},
  retry:{en:'Try again',zh:'再練一次'},
+ drill:{en:'Retry misses',zh:'重練錯題'}, warmDone:{en:'Warm-up done',zh:'暖身完成'}, rx:{en:'Review first: ',zh:'建議先複習：'}, nextUp:{en:'NEXT',zh:'建議下一步'}, chipHint:{en:'Tap a bar to see that play again.',zh:'點色塊可以看那一球的解說。'}, backSum:{en:'Back to summary',zh:'回總結'}, warm:{en:'Daily warm-up · 5 plays',zh:'每日暖身 5 球'}, low:{en:'No rush. Tap "Retry misses" and walk through the ones you missed.',zh:'別急，按「重練錯題」把錯的那幾球再走一遍。'}, drillT:{en:' (misses only)',zh:'（錯題重練）'},
  menu:{en:'Menu',zh:'選單'},
  nextL:{en:'Next lesson',zh:'下一課'},
  back:{en:'Back',zh:'返回'},
@@ -130,7 +139,7 @@ const S={
  ready:{en:'Game-ready. See you on the field.',zh:'可以上場了，球場見！'},
  review:{en:'Aim for 9 of 10. Review the lessons behind your misses, then try again.',zh:'目標是十題對九題。複習答錯的課程，再挑戰一次。'},
  good:{en:'Solid. Run it again to make these calls automatic.',zh:'不錯！再練一次，讓判斷變成反射。'},
- perfect:{en:'Perfect. Move on to the next lesson.',zh:'全對！繼續下一課。'},
+ perfect:{en:'Perfect. Move on to the next lesson.',zh:'全對！繼續下一課。'}, warmOK:{en:'All five right. See you tomorrow.',zh:'五球全對！明天再來暖身。'},
  vrEnter:{en:'Enter VR',zh:'進入 VR'},
  vrNo:{en:'VR: open on Quest',zh:'VR：用 Quest 開啟'},
  bestS:{en:'Best',zh:'最佳'},
@@ -138,6 +147,7 @@ const S={
  card:{en:'BLAME CARD',zh:'嫁禍卡'},
  cardRule:{en:'Name one club member to drink one for you. No dodging.',zh:'可指定一位社員代你喝一杯，不得閃避。'},
  cardNote:{en:'Anyone driving that day may swap in tea.',zh:'當天開車的人可以用茶代酒。'},
+ share:{en:'Share card',zh:'分享嫁禍卡'}, shareTxt:{en:'I went 10 for 10 on the game-speed test. Blame Card earned!',zh:'實戰速度測驗 10 題全對，嫁禍卡到手！'},
  cardAt:{en:'Earned',zh:'取得時間'},
  cardTot:{en:'Cards earned',zh:'累計張數'},
  realMiss:{en:'Game speed is unforgiving. Ten for ten earns a Blame Card.',zh:'實戰速度不留情。十題全對才拿得到嫁禍卡。'},
@@ -335,6 +345,8 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
+/* 畫質：太陽投真陰影（只有人投影、地面接影，手機也跑得動） */
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.xr.enabled=true;
 renderer.xr.setReferenceSpaceType('local-floor');
 $('#stage').appendChild(renderer.domElement);
@@ -343,13 +355,18 @@ const HOR=new THREE.Color('#d4e7ef');
 scene.background=HOR; scene.fog=new THREE.Fog(HOR,150,560);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1400);
 const rig=new THREE.Group(); scene.add(rig); rig.add(camera); camera.position.set(0,1.65,0);
-scene.add(new THREE.HemisphereLight('#e2f1ff','#5b7440',1.5));
-const sun=new THREE.DirectionalLight('#fff0d4',2.3); sun.position.set(-80,120,60); scene.add(sun);
+/* 環境光調低、太陽調高：地面亮度幾乎不變，人物背光面變暗，比較立體 */
+scene.add(new THREE.HemisphereLight('#e2f1ff','#5b7440',1.15));
+const sun=new THREE.DirectionalLight('#fff0d4',2.75); sun.position.set(-80,120,60); scene.add(sun);
+sun.target.position.set(0,0,-32); sun.position.add(sun.target.position); scene.add(sun.target);
+const SHADOW_N=Math.min(screen.width,screen.height)<700?1024:2048; /* 手機省一點 GPU */
+sun.castShadow=true; sun.shadow.mapSize.set(SHADOW_N,SHADOW_N); sun.shadow.bias=-.0004; sun.shadow.normalBias=.04;
+Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:20,far:320}); sun.shadow.camera.updateProjectionMatrix();
 
 const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(11);
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=8;return t}
 const lam=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
-const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m};
+const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m};
 
 /* sky */
 {
@@ -413,7 +430,7 @@ const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2
 }
 /* dugouts, stands, trees */
 {
- const wall=lam('#2d3a33'), roof=lam('#1b4d8c'), bench=lam('#8a5a32');
+ const wall=lam('#7d8a80'), roof=lam('#1b4d8c'), bench=lam('#8a5a32');
  [[U3,N3,-Math.PI*.25],[U1,N1,Math.PI*.25]].forEach(([u,n,ry])=>{
   const g=new THREE.Group(); g.position.copy(u).multiplyScalar(11).addScaledVector(n,8.4); g.rotation.y=ry;
   const back=new THREE.Mesh(new THREE.BoxGeometry(9,2.4,.3),wall); back.position.set(0,1.2,1.4); g.add(back);
@@ -470,30 +487,145 @@ function makePerson(team,o={}){
  const brim=new THREE.Mesh(PG.brim,M.cap); brim.position.set(0,1.77,.13);
  g.add(legL,legR,torso,armL,armR,head,cap,brim);
  let glove=null; if(o.glove){glove=new THREE.Mesh(PG.glove,gloveM);glove.position.set(0,-.64,.05);glove.scale.set(1,1.15,.7);armL.add(glove)}
- if(!gh){const b=new THREE.Mesh(PG.blob,blobM);b.position.y=.04;g.add(b)}
+ if(!gh&&!renderer.shadowMap.enabled){const b=new THREE.Mesh(PG.blob,blobM);b.position.y=.04;g.add(b)} /* 有真陰影就不要再疊一個黑圓 */
  let bat=null,swing=null; if(o.bat){swing=new THREE.Group();swing.position.set(0,1.28,.12);const sub=new THREE.Group();sub.name='sub';swing.add(sub);bat=new THREE.Mesh(PG.bat,batM);sub.add(bat);g.add(swing)}
+ if(!gh)g.traverse(o=>{if(o.isMesh&&o.material!==blobM)o.castShadow=true});
  return {g,legL,legR,armL,armR,glove,bat,swing,phase:rnd()*6,team};
 }
 const actors={};
 function addActor(k,team,o){const a=makePerson(team,o);a.key=k;scene.add(a.g);actors[k]=a;return a}
 FIELDERS.forEach(k=>addActor(k,'def',{glove:true}));
-addActor('bat','off',{bat:true}); addActor('c3','off'); addActor('c1','off'); addActor('ump','ump');
+addActor('bat','off',{bat:true}); addActor('c3','off');{const m=new THREE.MeshLambertMaterial({color:'#ff8a1f',emissive:'#5a2600'});actors.c3.coachM=m;for(const arm of [actors.c3.armL,actors.c3.armR])for(const o of arm.children)if(o.geometry===PG.hand)o.material=m} /* 三壘指導員戴螢光橘手套：手勢遠遠就看得到 */ addActor('c1','off'); addActor('ump','ump');
 ['m1','m2','m3'].forEach(k=>addActor(k,'off'));
 DUG.forEach((p,i)=>addActor('d'+i,'off'));
 const ghost=addActor('ghost','ghost');
+
+/* ---------------- 真人骨架模型（Quaternius CC0，assets/player.glb） ----------------
+   載入成功：每個膠囊人換成骨架人，跑、站用動作檔（AnimationMixer），接球、傳球、投球、揮棒、
+   三壘指導員手勢沿用原本的程式姿勢：膠囊的 armL/legL 群組留著當「姿勢來源」，每格把上臂對準同一方向。
+   所以情境時間、球進手套的位置都不變。載入失敗就維持膠囊人。 */
+const RIG={ok:false},RIG_SPH=new THREE.Sphere(new V3(0,.95,0),1.45);
+const RIG_REG=n=>/^(Head|neck_01|lowerarm|hand|index|middle|pinky|ring|thumb)/.test(n)?[0,0,1]:/^(spine|clavicle|upperarm)/.test(n)?[1,0,0]:/^(pelvis|thigh|calf|root)/.test(n)?[0,1,0]:[0,0,0];
+const rigMats={};
+function rigMat(team,skinM){const k=team+skinM.uuid;if(rigMats[k])return rigMats[k];const T=TEAM[team];
+ const u={uShirt:{value:T.shirt.color},uPants:{value:T.pants.color},uSkin:{value:skinM.color},uDark:{value:new THREE.Color('#202226')}};
+ const m=new THREE.MeshLambertMaterial({vertexColors:true});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uShirt,uPants,uSkin,uDark;')
+  .replace('#include <color_fragment>','diffuseColor.rgb=vColor.r*uShirt+vColor.g*uPants+vColor.b*uSkin+max(0.,1.-vColor.r-vColor.g-vColor.b)*uDark;')};
+ m.customProgramCacheKey=()=>'rigTeam';return rigMats[k]=m}
+function prepRig(gltf){gltf.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry,n=g.attributes.position.count,c=new Float32Array(n*3);
+  if(/^SuperHero/.test(o.name)){const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,B=o.skeleton.bones;
+   for(let i=0;i<n;i++){let bi=0,bw=-1;for(let j=0;j<4;j++){const w=sw.getComponent(i,j);if(w>bw){bw=w;bi=si.getComponent(i,j)}}c.set(RIG_REG(B[bi].name),i*3)}}
+  g.setAttribute('color',new THREE.BufferAttribute(c,3))});
+ const head=[];gltf.scene.updateMatrixWorld(true);gltf.scene.traverse(o=>{if(!o.isSkinnedMesh||!/^SuperHero/.test(o.name))return;const p=o.geometry.attributes.position,si=o.geometry.attributes.skinIndex,B=o.skeleton.bones;
+  for(let i=0;i<p.count;i++)if(B[si.getComponent(i,0)].name==='Head'&&p.getY(i)>1.6)head.push(new V3().fromBufferAttribute(p,i))});
+ const bb=new THREE.Box3().setFromPoints(head);RIG.headTop=bb.max.y;RIG.headC=bb.getCenter(new V3());RIG.headR=(bb.max.x-bb.min.x)/2;RIG.clips=gltf.animations;RIG.scene=gltf.scene}
+function upgradeActor(a,SU){const gh=a.team==='ghost';let skinM=null;
+ for(const o of a.g.children)if(o.isMesh&&o.geometry===PG.head)skinM=o.material;
+ const model=SU.clone(RIG.scene);const bones={};
+ model.traverse(o=>{if(o.isBone){bones[o.name]=o;o.userData.rest=o.quaternion.clone()}if(o.isSkinnedMesh){o.material=gh?ghostM:rigMat(a.team,skinM||SKIN[0]);o.castShadow=!gh;o.boundingSphere=RIG_SPH}}); /* 固定外接球（含舉手範圍），畫面外的人就不畫 */
+ a.g.add(model);a.g.updateMatrixWorld(true);
+ const capS=RIG.headR*1.15/.128;
+ for(const o of a.g.children.slice())if(o.isMesh&&o!==model){
+  if(o.geometry===PG.cap){o.position.set(RIG.headC.x,RIG.headTop-.128*capS*.62,RIG.headC.z);o.scale.setScalar(capS);a.g.updateMatrixWorld(true);bones.Head.attach(o)}
+  else if(o.geometry===PG.brim){o.position.set(RIG.headC.x,RIG.headTop-.128*capS*.6,RIG.headC.z+.13*capS);o.scale.setScalar(capS);a.g.updateMatrixWorld(true);bones.Head.attach(o)}
+  else if(o.geometry!==PG.blob)o.visible=false}
+ for(const arm of [a.armL,a.armR])for(const o of arm.children)if(o!==a.glove)o.visible=false;
+ if(a.glove){const hp=bones.hand_l.getWorldPosition(new V3());a.g.worldToLocal(hp);a.glove.removeFromParent();a.glove.position.copy(hp);a.glove.rotation.set(0,0,0);a.g.add(a.glove);a.g.updateMatrixWorld(true);bones.hand_l.attach(a.glove)}
+ a.mixer=new THREE.AnimationMixer(model);a.acts={};for(const c of RIG.clips){const ac=a.mixer.clipAction(c);ac.play();ac.setEffectiveWeight(c.name==='idle'?1:0);ac.time=rnd()*c.duration;a.acts[c.name]=ac}
+ if(a.coachM)for(const s of ['hand_l','hand_r']){const m=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),a.coachM);bones[s].add(m);m.scale.setScalar(1/bones[s].getWorldScale(_va).x)}
+ a.bones=bones;a.model=model;a.lastT=null;a.rig=true}
+const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion(),_va=new V3(),_vb=new V3(),_vd=new V3();
+const _ve=new V3(),_vf=new V3(),_vg=new V3(),_vh=new V3(),_vw=new V3();
+/* 兩節骨 IK：肩→肘→手，讓手真的握到球棒（手肘自然朝下） */
+function ik2(U,L,H,T){U.getWorldPosition(_vg);L.getWorldPosition(_vh);H.getWorldPosition(_vw);const l1=_vg.distanceTo(_vh),l2=_vh.distanceTo(_vw);
+ _vf.subVectors(T,_vg);const d=Math.min(Math.max(_vf.length(),Math.abs(l1-l2)+.01),l1+l2-.005);_vf.normalize();
+ const ax=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-ax*ax));
+ _vw.set(0,-1,0).addScaledVector(_vf,-_vf.y).normalize();
+ _vh.copy(_vg).addScaledVector(_vf,ax).addScaledVector(_vw,h); /* 手肘位置 */
+ aimBone(U,L,_vw.subVectors(_vh,_vg).normalize());const E=_vg.copy(_vh);aimBone(L,H,_vw.subVectors(T,E).normalize())}
+/* 捕手蹲捕：整個人降低，大腿朝前、小腿朝下 */
+function crouch(a,d){const B=a.bones;a.model.position.y=0;a.g.updateMatrixWorld(true);const ank0=Math.min(B.foot_l.getWorldPosition(_vg).y,B.foot_r.getWorldPosition(_vh).y);a.model.position.y=-d;a.g.updateMatrixWorld(true);_vf.set(0,0,1).transformDirection(a.g.matrixWorld);
+ for(const s of ['l','r']){aimBone(B['thigh_'+s],B['calf_'+s],_vw.copy(_vf).multiplyScalar(.9).add(_ve.set(0,-.35,0)).normalize());aimBone(B['calf_'+s],B['foot_'+s],_vw.copy(_vf).multiplyScalar(-.12).add(_ve.set(0,-1,0)).normalize())}
+ const ank1=Math.min(B.foot_l.getWorldPosition(_vg).y,B.foot_r.getWorldPosition(_vh).y);a.model.position.y+=ank0-ank1;a.g.updateMatrixWorld(true)} /* 腳踝貼回原本站姿的高度，不會陷進土裡 */
+function aimBone(bone,child,dir){bone.getWorldPosition(_va);child.getWorldPosition(_vb);_vb.sub(_va).normalize();
+ _qa.setFromUnitVectors(_vb,dir);bone.getWorldQuaternion(_qb).premultiply(_qa);bone.parent.getWorldQuaternion(_qc).invert();bone.quaternion.copy(_qc.multiply(_qb));bone.updateMatrixWorld(true)}
+function syncRig(a,t){let gdt=a.lastT==null?0:t-a.lastT;a.lastT=t;if(gdt<0||gdt>.2)gdt=0;
+ const v=tmpS.v,wI=Math.max(0,1-v/1.5),wS=Math.max(0,Math.min(1,(v-3)/2.5)),A=a.acts;
+ A.idle.setEffectiveWeight(wI);A.jog.setEffectiveWeight(Math.max(0,1-wI-wS));A.sprint.setEffectiveWeight(wS);
+ A.jog.timeScale=Math.max(.6,Math.min(1.6,v/3));A.sprint.timeScale=Math.max(.7,Math.min(1.4,v/6.5));
+ a.mixer.update(gdt);
+ if(a.key==='bat'&&a.bat&&a.bat.visible){a.g.updateMatrixWorld(true);const B=a.bones;
+  ik2(B.upperarm_l,B.lowerarm_l,B.hand_l,a.bat.localToWorld(_ve.set(0,0,.09)));ik2(B.upperarm_r,B.lowerarm_r,B.hand_r,a.bat.localToWorld(_ve.set(0,0,.2)));return}
+ if(a.key==='C'){if(t<0&&v<.2)crouch(a,.36);else a.model.position.y=0}
+ if(!a.ovr)return;a.g.updateMatrixWorld(true);const B=a.bones;
+ for(const [bit,arm,u,l,h] of [[1,a.armL,'upperarm_l','lowerarm_l','hand_l'],[2,a.armR,'upperarm_r','lowerarm_r','hand_r']])if(a.ovr&bit){
+  B[l].quaternion.copy(B[l].userData.rest);B[h].quaternion.copy(B[h].userData.rest);_vd.set(0,-1,0).transformDirection(arm.matrixWorld);aimBone(B[u],B[l],_vd)}}
+async function loadRig(){try{
+ const [{GLTFLoader},SU]=await Promise.all([import('./vendor/three-0.160.0/addons/GLTFLoader.js'),import('./vendor/three-0.160.0/addons/SkeletonUtils.js')]);
+ const gltf=await new GLTFLoader().loadAsync('assets/player.glb');prepRig(gltf);
+ for(const k in actors)upgradeActor(actors[k],SU);RIG.ok=true}catch(e){console.warn('player.glb 載入失敗，維持膠囊人',e)}}
 const droppedBat=new THREE.Mesh(PG.bat,batM); droppedBat.rotation.set(Math.PI/2,0,.6); droppedBat.position.set(-.6,.04,.7); droppedBat.visible=false; scene.add(droppedBat);
 function labelSprite(text,bg,fg,w=256,h=96){const t=ctex(w,h,(c)=>{c.fillStyle=bg;rr(c,4,4,w-8,h-8,24);c.fill();c.fillStyle=fg;c.font=FH(700,h*.58);c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h/2+3)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=6;return s}
+/* 場上標籤（練習課才有）：守備題在壘包上方標「一壘/二壘…」，跑壘題在隊友頭上標「隊友」 */
+let fieldTags=[];const _vp=new V3(),_vq=new V3(),_vr=new V3();
+function makeFieldTags(){for(const t of fieldTags){t.parent&&t.parent.remove(t);for(const m of (t.userData.maps||[t.material.map]))m.dispose();t.material.dispose()}fieldTags=[];
+ const mk=(txt,bg,w,sx,fg='#ffffff')=>{const t=labelSprite(txt,bg,fg,w,80);t.material.sizeAttenuation=false;t.scale.set(sx,.032,1);return t};
+ for(const b of ['B0','B1','B2','B3']){const n=tx(BN[b]),zh=lang==='zh',w=zh?180:150,sx=zh?.072:.06;const t=mk(n,'rgba(16,38,29,.85)',w,sx);
+  /* 畫面外的壘包：標籤貼在螢幕邊緣並加箭頭，直式手機也知道該往哪邊傳 */
+  const L=mk('← '+n,'#e6f24a',w+70,sx*(w+70)/w,'#10261d'),R=mk(n+' →','#e6f24a',w+70,sx*(w+70)/w,'#10261d');
+  t.userData={base:b,maps:[t.material.map,L.material.map,R.material.map],sx:[sx,sx*(w+70)/w]};L.material.dispose();R.material.dispose();
+  t.position.copy(BASE[b]).setY(1.3);scene.add(t);fieldTags.push(t)}
+ for(const k of ['m1','m2','m3']){const t=mk(lang==='zh'?'隊友':'TEAMMATE','#2257c4',lang==='zh'?180:290,lang==='zh'?.072:.116);t.position.y=2.35;actors[k].g.add(t);fieldTags.push(t)}
+ /* 守備題：對方跑者頭上標「跑者」、打者標「打者」；人在畫面外時貼邊加箭頭（← 跑者） */
+ for(const k of ['m1','m2','m3','bat']){const zh=lang==='zh',n=k==='bat'?(zh?'打者':'BATTER'):(zh?'跑者':'RUNNER'),bg=k==='bat'?'#e67e22':'#d63c2f',w=zh?180:250,sx=zh?.072:.1;
+  const t=mk(n,bg,w,sx),L=mk('← '+n,bg,w+70,sx*(w+70)/w),R=mk(n+' →',bg,w+70,sx*(w+70)/w);t.userData={run:k,maps:[t.material.map,L.material.map,R.material.map],sx:[sx,sx*(w+70)/w]};L.material.dispose();R.material.dispose();scene.add(t);fieldTags.push(t)}
+ /* 第 4 課練習：指導員頭上寫出手勢的意思（測驗不寫，要自己看） */
+ for(const [sg,zt,et,bg] of [['go','手臂畫圈＝衝本壘','Windmill = GO HOME','#1f8f4e'],['go3','手臂畫圈＝繼續跑','Windmill = KEEP GOING','#1f8f4e'],['stop','雙手舉高＝停三壘','Arms up = STOP AT 3RD','#d63c2f']]){const zh=lang==='zh',w=zh?420:520,t=mk(zh?zt:et,bg,w,.072*w/180);t.userData={sig:sg,s0:t.scale.x};t.position.y=2.55;actors.c3.g.add(t);fieldTags.push(t)}}
+let lastSig='none',sigAt=0;
+function updFieldTags(){const on=!!(cur&&pract()&&!vrMode&&(state==='pitching'||state==='deciding'));let sig=on&&cur.sc.coach&&!lesson.warm?coachSig(gt):'none';if(sig==='go'&&cur.sc.opts.includes('take3'))sig='go3'; /* c5 按鈕是進三壘：字幕寫「繼續跑」 */
+ if(sig!==lastSig){if(sig!=='none'){sigAt=performance.now();sfx.o(1200,.09,.16);sfx.o(800,.12,.16,'sine',.09);buzz(25)}lastSig=sig} /* 指導員換手勢：嗶一聲、字幕彈一下（c4 從衝改停最容易漏看） */
+ {const k=1+.35*Math.max(0,1-(performance.now()-sigAt)/250);for(const t of fieldTags){const u=t.userData;if(u.sig)t.scale.set(u.s0*k,.032*k,1)}}
+ for(const t of fieldTags){const u=t.userData;if(u.base&&on&&cur.sc.def){u.rel=cur.sc.opts.includes('th'+u.base[1])||cur.sc.on.includes(u.base);t.material.opacity=u.rel?1:.4} /* 守備：可以傳的壘和有人的壘亮，其他淡掉 */
+  t.visible=on&&(u.sig?u.sig===sig:u.run?!!cur.sc.def&&actors[u.run].g.visible&&(u.run!=='bat'||gt>=0):u.base?!!cur.sc.def:!cur.sc.def)}
+ if(!on||!cur.sc.def)return;camera.updateMatrixWorld();
+ const stack={'-1':[],'1':[]},tz=2*Math.tan(camera.fov*DEG/2)*camera.aspect;
+ for(const t of fieldTags){const u=t.userData;if(!(u.base||u.run&&t.visible))continue;const b=u.base?_vr.copy(BASE[u.base]).setY(1.3):_vr.copy(actors[u.run].g.position).setY(2.35);
+  _vp.copy(b).applyMatrix4(camera.matrixWorldInverse);const behind=_vp.z>-.1;_vq.copy(b).project(camera);
+  let x=behind?(_vp.x>=0?2:-2):_vq.x;const off=behind||Math.abs(x)>.86;
+  const want=off?u.maps[x<0?1:2]:u.maps[0];if(t.material.map!==want){t.material.map=want;t.scale.x=off?u.sx[1]:u.sx[0]}
+  if(!off){t.position.copy(b);continue}
+  if(u.base&&!u.rel){t.visible=false;continue} /* 不相關的壘不貼邊，畫面乾淨 */
+  const sd=Math.sign(x),us=stack[sd];let y=behind?.25:Math.max(-.15,Math.min(.55,_vq.y));while(us.some(u=>Math.abs(u-y)<.1))y-=.11;y=Math.max(-.2,y);us.push(y);t.position.set(sd*(.97-t.scale.x/tz),y,.6).unproject(camera)}}
 let ghostLabel=null;
-function makeGhostLabel(){if(ghostLabel){ghost.g.remove(ghostLabel);ghostLabel.material.map.dispose()}ghostLabel=labelSprite(tx(S.you),'#ffe14d','#10261d');ghostLabel.scale.set(.7,.26,1);ghostLabel.position.y=2.25;ghost.g.add(ghostLabel)}
+function makeGhostLabel(){if(ghostLabel){ghost.g.remove(ghostLabel);ghostLabel.material.map.dispose()}ghostLabel=labelSprite(tx(S.you),'#ffe14d','#10261d');ghost.g.add(ghostLabel);scene.remove(defYou);defYou.material.map&&defYou.material.map.dispose();defYou=labelSprite(tx(S.you),'#ffe14d','#10261d');defYou.visible=false;scene.add(defYou);ghostSize()}
+function ghostSize(){if(!ghostLabel)return;const bc=!!(cur&&cur.bc),gs=bc?(camera.aspect<.85?3.2:2.1):.7;ghostLabel.scale.set(gs,gs*.37,1);ghostLabel.position.y=bc?2+gs*.55:2.25;defYou.scale.set(gs,gs*.37,1)}
+/* 守備轉播視角：你（守備員）頭上也標「你」 */
+let defYou=new THREE.Sprite();
+function updDefYou(){const on=!!(cur&&cur.bc&&cur.sc.def&&(state==='pitching'||state==='deciding'||state==='resolving'||state==='result'));defYou.visible=on;if(on){const a=actors[cur.sc.hit.f];defYou.visible=a.g.visible;defYou.position.copy(a.g.position).setY(2+defYou.scale.x*.55)}}
 
 /* ball */
 const ballM=new THREE.Mesh(new THREE.SphereGeometry(.07,14,10),new THREE.MeshBasicMaterial({color:'#e9ff3a'})); scene.add(ballM);
 const glowT=ctex(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,200,.9)');g.addColorStop(.35,'rgba(240,255,120,.35)');g.addColorStop(1,'rgba(240,255,120,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.set(.7,.7,1); ballM.add(glow);
 const ballSh=new THREE.Mesh(PG.blob,blobM); ballSh.scale.setScalar(.35); scene.add(ballSh);
+/* 球的軌跡尾巴（練習課才有，測驗不給）：用遊戲時間往回取樣，不用另外存歷史；1 個 draw call */
+const TRN=28,trail=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:7*Math.min(devicePixelRatio,2),sizeAttenuation:false,map:glowT,vertexColors:true,transparent:true,depthWrite:false}));
+trail.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRN*3),3));trail.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(TRN*4).fill(1),4));
+trail.frustumCulled=false;trail.visible=false;scene.add(trail);const trB=new V3();
+/* 示範：球要傳去的壘，地上亮一圈（轉播視角人很小，也知道球往哪裡傳） */
+const thrRing=new THREE.Mesh(new THREE.RingGeometry(1.3,1.9,40),new THREE.MeshBasicMaterial({color:0xe6f24a,transparent:true,opacity:.95,depthWrite:false,depthTest:false,side:THREE.DoubleSide,fog:false}));thrRing.rotation.x=-Math.PI/2;thrRing.renderOrder=5;thrRing.visible=false;scene.add(thrRing);
+function updTrail(t){{const th=play&&play.thr,ta=th?th.t0+th.dur:0,cl=th&&play.calls.find(c=>c.b===th.base&&c.t>=ta-.3),rv=!!(cur&&(cur.auto||cur.bc)&&th&&t>=th.t0-.25&&t<=Math.max(ta+.7,cl?cl.t+.9:0));thrRing.visible=rv;
+  thrRing.material.color.setHex(cl&&t>=cl.t?(cl.ty==='out'||cl.ty==='dp'?0xff5a3c:0x35d07f):0xe6f24a); /* 判決那一刻：出局變紅、安全變綠 */if(rv){thrRing.position.copy(BASE[th.base]).setY(.06);camera.getWorldPosition(camW);thrRing.scale.setScalar((1+.22*Math.sin(t*9))*Math.max(1,Math.min(2,thrRing.position.distanceTo(camW)/30)))}}
+ const on=!!(cur&&(pract()||cur.auto||state==='resolving'||state==='result')&&t>0); /* 測驗：決定之後才畫軌跡，不洩題 */trail.visible=on;if(!on)return;trail.material.size=(cur.bc?11:7)*Math.min(devicePixelRatio,2); /* 示範（含測驗）也畫球的軌跡，轉播視角畫粗一點 */
+ const P=trail.geometry.attributes.position,C=trail.geometry.attributes.color;
+ for(let i=0;i<TRN;i++){const tt=t-i*.04;let seg=null;for(const s of play.ball)if(tt>=s.t0&&tt<s.t1){seg=s;break}
+  if(tt<0||!seg||seg.h){C.setW(i,0);continue}trB.copy(seg.f((tt-seg.t0)/(seg.t1-seg.t0)));P.setXYZ(i,trB.x,trB.y,trB.z);C.setXYZ(i,1,1,.55);C.setW(i,.8*(1-i/TRN))}
+ P.needsUpdate=C.needsUpdate=true}
 
 /* ---------------- canvas drawing helpers ---------------- */
-const ACC='#e6f24a', INK='#f6f4ec', MUTED='rgba(246,244,236,.76)', PANEL='rgba(11,48,36,.95)', BTN='#1c5b45', DARK='#10261d', GOOD='#35d07f', BAD='#ff6b5b', BLUE='#5b8cff';
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const ACC='#e6f24a', INK='#f6f4ec', MUTED='rgba(246,244,236,.88)', PANEL='rgba(11,48,36,.95)', BTN='#1c5b45', DARK='#10261d', GOOD='#35d07f', BAD='#ff6b5b', BLUE='#5b8cff';
 function FH(w,px){return `${w} ${px}px "Barlow Condensed","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`}
 function FB(w,px){return `${w} ${px}px Barlow,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -501,7 +633,7 @@ const TOK=/[㐀-鿿豈-﫿][　-〿！-／：-？「-』]*|[　-〿＀-￯「-�
 function wrap(c,text,maxW){const out=[];for(const para of String(text).split('\n')){const toks=para.match(TOK)||[''];let line='';for(const tk of toks){const test=line+tk;if(c.measureText(test).width>maxW&&line.trim()){out.push(line.trimEnd());line=tk.trimStart()}else line=test}out.push(line.trimEnd())}return out}
 function para(c,text,x,y,maxW,lh,align='left'){const L=wrap(c,text,maxW);c.textAlign=align;c.textBaseline='top';for(const l of L){c.fillText(l,align==='center'?x+maxW/2:x,y);y+=lh}return y}
 function measure(c,text,maxW,lh){return wrap(c,text,maxW).length*lh}
-function icon(c,type,x,y,s,col){c.save();c.translate(x,y);c.scale(s/100,s/100);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=12;c.lineCap='round';c.lineJoin='round';c.beginPath();
+function icon(c,type,x,y,s,col){c.save();c.translate(x,y);c.scale(s/100,s/100);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=15;c.lineCap='round';c.lineJoin='round';c.beginPath();
  if(type==='run'){c.moveTo(10,50);c.lineTo(86,50);c.moveTo(60,24);c.lineTo(88,50);c.lineTo(60,76);c.stroke()}
  else if(type==='go'){c.moveTo(14,20);c.lineTo(44,50);c.lineTo(14,80);c.moveTo(50,20);c.lineTo(80,50);c.lineTo(50,80);c.stroke()}
  else if(type==='stop'){for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const px=50+42*Math.cos(a),py=50+42*Math.sin(a);i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.stroke();c.beginPath();c.moveTo(32,50);c.lineTo(68,50);c.stroke()}
@@ -521,6 +653,25 @@ function btn(c,p,id,x,y,w,h,label,o={}){p.btns.push({id,x,y,w,h});const hov=p.ho
  c.fillStyle=(o.pri||hov)?DARK:INK;c.font=FH(700,o.size||40);c.textAlign='center';c.textBaseline='middle';
  let lx=x+w/2; if(o.badge){const bw=46;lx+=bw*.4;c.save();c.globalAlpha=.85;c.beginPath();c.arc(x+38,y+h/2,22,0,Math.PI*2);c.fillStyle=(o.pri||hov)?DARK:INK;c.fill();c.fillStyle=(o.pri||hov)?ACC:DARK;c.font=FH(700,26);c.fillText(o.badge,x+38,y+h/2+1);c.restore();c.fillStyle=(o.pri||hov)?DARK:INK;c.font=FH(700,o.size||40)}
  c.fillText(label,lx,y+h/2+2)}
+/* 決策列右上角的小壘包圖：直式手機看不到其他跑者，做決定時要知道誰在哪（黃＝你、藍＝隊友） */
+/* 練習模式的高飛／平飛球：右上角改畫整座球場縮圖（到全壘打牆），黃圈＝球會落在哪：深遠還是淺飛一眼看出 */
+function miniField(c,cx,cy,R,sc){const k=R/84.2,A0=-Math.PI*3/4,A1=-Math.PI/4;c.save();
+ c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,A0,A1);c.closePath();c.fillStyle='#2f7d46';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.8)';c.stroke();
+ c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,29*k,A0,A1);c.closePath();c.fillStyle='rgba(205,125,72,.95)';c.fill();
+ const b=DG*k,P={B1:[cx+b,cy-b],B2:[cx,cy-2*b],B3:[cx-b,cy-b]};
+ for(const q in P){const [x,y]=P[q],on=sc.on.includes(q),me=q===sc.you,h=me?9:on?8:5;c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=me?ACC:on?BLUE:'#fff';c.fillRect(-h,-h,h*2,h*2);c.restore()}
+ const a=pol(sc.hit.at[0],sc.hit.at[1]),x=cx+a.x*k,y=cy+a.z*k,hk=sc.hit.k;
+ /* 球路：平飛＝直線，高飛／內野高飛＝虛線弧，旁邊寫字 */
+ c.save();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;if(hk!=='line')c.setLineDash([7,6]);c.beginPath();c.moveTo(cx,cy);if(hk==='line')c.lineTo(x,y);else{const mx=(cx+x)/2,my=(cy+y)/2,dx=x-cx,dy=y-cy;c.quadraticCurveTo(mx-dy*.35,my+dx*.35,x,y)}c.stroke();c.restore();
+ {const lb=lang==='zh'?{line:'平飛',fly:'高飛',pop:'內野高飛'}[hk]:{line:'LINER',fly:'FLY',pop:'POP-UP'}[hk];if(lb){c.font=FB(800,28);c.textAlign='center';c.textBaseline='top';const ly=y-46>=cy-R?y-46:y+18; /* 字寫在落點圈上方（不壓本壘、不壓按鈕）；深遠高飛上方沒空間才寫下方 */c.lineWidth=5;c.strokeStyle=DARK;c.strokeText(lb,Math.max(cx-R+40,Math.min(cx+R-40,x)),ly);c.fillStyle='#ffffff';c.fillText(lb,Math.max(cx-R+40,Math.min(cx+R-40,x)),ly)}}
+ c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.lineWidth=7;c.strokeStyle=DARK;c.stroke();c.lineWidth=4.5;c.strokeStyle=ACC;c.stroke();
+ c.beginPath();c.arc(x,y,4.5,0,Math.PI*2);c.fillStyle=ACC;c.fill();c.restore()}
+function miniDiamond(c,cx,cy,r,sc){const P={B1:[cx+r,cy],B2:[cx,cy-r],B3:[cx-r,cy]};c.save();c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.75)';c.beginPath();c.moveTo(cx,cy+r);c.lineTo(cx+r,cy);c.lineTo(cx,cy-r);c.lineTo(cx-r,cy);c.closePath();c.stroke();
+ const mv=!sc.def&&(sc.round?[P[sc.you],P[sc.to[0]],.72]:sc.startAt?[P[sc.startAt[0]],P[sc.startAt[1]],.9]:null);
+ for(const k in P){const [x,y]=P[k],on=sc.on.includes(k)&&!(mv&&k===sc.you),me=k===sc.you&&!mv,h=me?17:on?15:10;c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=me?ACC:on?BLUE:'rgba(255,255,255,.85)';c.fillRect(-h,-h,h*2,h*2);if(on){c.lineWidth=3;c.strokeStyle=DARK;c.strokeRect(-h,-h,h*2,h*2)}c.restore()}
+ if(mv&&mv[0]&&mv[1]){const x=mv[0][0]+(mv[1][0]-mv[0][0])*mv[2],y=mv[0][1]+(mv[1][1]-mv[0][1])*mv[2];c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.fillStyle=ACC;c.fill();c.lineWidth=3;c.strokeStyle=DARK;c.stroke()} /* 跑壘途中：黃點畫在路上 */
+ if(sc.def&&sc.hit){const w=pol(sc.hit.at[0],sc.hit.at[1]),k=r/DG,x=cx+w.x*k,y=Math.max(cy-r*1.25,cy+r+w.z*k);c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.fillStyle=ACC;c.fill();c.lineWidth=3;c.strokeStyle=DARK;c.stroke()} /* 守備題：黃點＝你的守備位置 */
+ c.restore()}
 function diamond(c,cx,cy,r,sc){
  c.save();c.fillStyle='#2f7d46';c.beginPath();c.moveTo(cx,cy+r*1.12);c.lineTo(cx+r*1.12,cy);c.lineTo(cx,cy-r*1.12);c.lineTo(cx-r*1.12,cy);c.closePath();c.fill();
  c.fillStyle='rgba(205,125,72,.9)';c.beginPath();c.moveTo(cx,cy+r*.98);c.lineTo(cx+r*.98,cy);c.lineTo(cx,cy-r*.98);c.lineTo(cx-r*.98,cy);c.closePath();c.fill();
@@ -530,11 +681,13 @@ function diamond(c,cx,cy,r,sc){
  c.fillStyle='#fff';for(const k of ['B1','B2','B3']){const [x,y]=P[k];c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillRect(-12,-12,24,24);c.restore()}
  c.beginPath();c.moveTo(cx-12,cy+r-6);c.lineTo(cx+12,cy+r-6);c.lineTo(cx+12,cy+r+4);c.lineTo(cx,cy+r+14);c.lineTo(cx-12,cy+r+4);c.closePath();c.fill();
  c.fillStyle=BLUE;c.beginPath();c.arc(cx-30,cy+r+2,15,0,Math.PI*2);c.fill();
- for(const b of sc.on){const [x,y]=P[b];const me=b===sc.you;c.beginPath();c.arc(x,y,me?32:24,0,Math.PI*2);c.fillStyle=me?ACC:BLUE;c.fill();c.lineWidth=4;c.strokeStyle=DARK;c.stroke();
-  if(me){c.fillStyle=DARK;c.font=FH(700,lang==='zh'?28:24);c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.you),x,y+1)}}
- if(sc.def&&sc.hit){const k=r/DG,w=pol(sc.hit.at[0],sc.hit.at[1]);const x=cx+w.x*k,y=Math.max(cy-r*1.12,cy+r+w.z*k);c.beginPath();c.arc(x,y,32,0,Math.PI*2);c.fillStyle=ACC;c.fill();c.lineWidth=4;c.strokeStyle=DARK;c.stroke();c.fillStyle=DARK;c.font=FH(700,lang==='zh'?28:24);c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.you),x,y+1)}
+ for(const b of sc.on){const [x,y]=P[b];const me=b===sc.you;c.beginPath();c.arc(x,y,me?40:26,0,Math.PI*2);c.fillStyle=me?ACC:BLUE;c.fill();c.lineWidth=4;c.strokeStyle=DARK;c.stroke();
+  if(me){c.fillStyle=DARK;c.font=FH(700,lang==='zh'?34:28);c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.you),x,y+1)}}
+ if(sc.def&&sc.hit){const k=r/DG,w=pol(sc.hit.at[0],sc.hit.at[1]);const x=cx+w.x*k,y=Math.max(cy-r*1.12+26,cy+r+w.z*k);c.beginPath();c.arc(x,y,32,0,Math.PI*2);c.fillStyle=ACC;c.fill();c.lineWidth=4;c.strokeStyle=DARK;c.stroke();c.fillStyle=DARK;c.font=FH(700,lang==='zh'?28:24);c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.you),x,y+1)}
  c.restore()}
-function outsRow(c,x,y,outs){c.fillStyle=MUTED;c.font=FH(700,30);c.textAlign='left';c.textBaseline='middle';c.fillText(tx(S.outs),x,y);const w=c.measureText(tx(S.outs)).width;for(let i=0;i<3;i++){c.beginPath();c.arc(x+w+34+i*44,y,15,0,Math.PI*2);c.fillStyle=i<outs?'#ff5a3c':'rgba(255,255,255,.16)';c.fill()}}
+/* 情境卡右側：進攻（跑壘）藍色、守備（傳球）紅色，混合題一眼分得出這球你是誰 */
+function rolePill(c,xr,y,sc){const t=sc.def?(lang==='zh'?'守備・傳球':'DEFENSE · THROW'):(lang==='zh'?'進攻・跑壘':'OFFENSE · RUN');c.font=FH(700,28);const w=c.measureText(t).width+32;c.fillStyle=sc.def?'#d63c2f':'#2257c4';rr(c,xr-w,y-22,w,44,12);c.fill();c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,xr-w/2,y+1);c.textAlign='left'}
+function outsRow(c,x,y,outs){c.fillStyle=MUTED;c.font=FH(700,30);c.textAlign='left';c.textBaseline='middle';c.fillText(tx(S.outs),x,y);const w=c.measureText(tx(S.outs)).width;for(let i=0;i<3;i++){c.beginPath();c.arc(x+w+34+i*44,y,15,0,Math.PI*2);c.fillStyle=i<outs?'#ff5a3c':'rgba(255,255,255,.12)';c.fill();if(i>=outs){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.stroke()}}}
 
 /* ---------------- 3D panels ---------------- */
 class Panel{
@@ -548,94 +701,190 @@ const PANELS=[menuP,cardP,choiceP];
 const uiRoot=new THREE.Group(); camera.add(uiRoot); PANELS.forEach(p=>uiRoot.add(p.mesh));
 const barGeo=new THREE.PlaneGeometry(1,1).translate(.5,0,0);
 const timerBar=new THREE.Mesh(barGeo,new THREE.MeshBasicMaterial({color:ACC,depthTest:false,depthWrite:false,transparent:true,fog:false})); timerBar.renderOrder=21; choiceP.mesh.add(timerBar);
-function placeTimer(){const p=choiceP;timerBar.position.set(-p.w/2+.04,p.h/2-.018,.001);timerBar.scale.set(p.w-.08,.012,1)}
+const timerTrack=new THREE.Mesh(barGeo,new THREE.MeshBasicMaterial({color:'#000000',opacity:.45,depthTest:false,depthWrite:false,transparent:true,fog:false}));timerTrack.renderOrder=20;choiceP.mesh.add(timerTrack);
+/* 按鈕出現那一刻，面板外框亮一下黃光（iPhone 靜音、LINE 不支援震動時，眼睛也抓得到「換你了」） */
+const flashM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));flashM.renderOrder=19;flashM.position.z=-.001;choiceP.mesh.add(flashM);let flashAt=0,flashKey='';
+function placeFlash(){const p=choiceP,k=p.w+'x'+p.h;if(k===flashKey)return;flashKey=k;const W=1024,H=Math.round(W*(p.h+.06)/(p.w+.06)),t=ctex(W,H,c=>{c.clearRect(0,0,W,H);c.shadowColor=ACC;c.shadowBlur=26;c.strokeStyle=ACC;c.lineWidth=14;rr(c,24,24,W-48,H-48,34);c.stroke()});if(flashM.material.map)flashM.material.map.dispose();flashM.material.map=t;flashM.material.needsUpdate=true;flashM.scale.set(p.w+.06,p.h+.06,1)}
+function placeTimer(){placeFlash();const p=choiceP;timerBar.position.set(-p.w/2+.04,p.h/2-.022,.001);timerBar.scale.set(p.w-.25,.028,1);timerTrack.position.set(-p.w/2+.04,p.h/2-.022,.0005);timerTrack.scale.set(p.w-.25,.028,1)}
 let vrMode=false;
 const badge=i=>vrMode?['A','B','X','Y'][i]:String(i+1);
 
 /* state */
-let state='menu', lesson=null, cur=null, play=null, gt=-3, prevGt=-3, tScale=1, decT=0, choiceHideAt=0, cardMode=null;
+let tickN=0,urg=0;
+let state='menu', lesson=null, cur=null, play=null, gt=-3, prevGt=-3, tScale=1, decT=0, choiceHideAt=0, cardMode=null, tGoal=1, popAt=0, popped=true, slowUntil=0;
 
 
 menuP.draw=(c,p,W,H)=>{bg(c,W,H);const pad=48;let y=46;
+ c.fillStyle=ACC;c.font=FB(700,28);c.textAlign='left';c.textBaseline='top';c.fillText(lang==='zh'?'中山海神隊｜慢速壘球訓練':'ZHONGSHAN POSEIDON · SLOW-PITCH',pad,y-14);y+=22; /* 隊名：手機上原本整個 App 看不到 */
  c.fillStyle=INK;c.font=FH(700,74);c.textAlign='left';c.textBaseline='top';c.fillText(tx(S.title),pad,y);y+=84;
  c.font=FB(400,28);c.fillStyle=MUTED;y=para(c,tx(S.sub),pad,y,W-pad*2,36)+16;
- const bottomH=96, gap=12, NL=LESSONS.length, rowH=(H-y-bottomH-36-gap*(NL-1))/NL;
- LESSONS.forEach((L,i)=>{const id='L'+i,hov=p.hover===id;p.btns.push({id,x:pad,y,w:W-pad*2,h:rowH});
+ /* 練習足跡：練了幾天、28 題答對過幾題（只算這支手機） */
+ if(days.length||cards){const g=SC.filter(x=>got[x.id]).length;c.fillStyle=ACC;c.font=FB(600,28);c.textAlign='left';c.textBaseline='top';if(days.length){const un=g>0&&g<SC.length&&!vrMode,t=(lang==='zh'?`已練 ${days.length} 天・答對過 ${g}/${SC.length} 題`:`${days.length}d · ${g}/${SC.length} solved`)+(un?' ›':''),hov=p.hover==='unsolved';if(hov)c.fillStyle='#ffffff';c.fillText(t,pad,y-4);
+   /* 點這行：只練還沒答對過的題 */if(un){const tw=c.measureText(t).width;c.fillRect(pad,y+28,tw,2);p.btns.push({id:'unsolved',x:pad-8,y:y-16,w:tw+16,h:52})}}
+  /* 拿過嫁禍卡：右邊一顆金色按鈕，聚餐時隨時叫出來給大家看、再分享 */
+  if(cards&&!vrMode){const t=(lang==='zh'?'嫁禍卡 ×':'Blame Card ×')+cards,hov=p.hover==='mycard';c.font=FB(700,26);const bw=c.measureText(t).width+34,bx=W-pad-bw;c.fillStyle=hov?'#ffffff':'#f2c94c';rr(c,bx,y-12,bw,38,12);c.fill();c.fillStyle=DARK;c.textAlign='center';c.textBaseline='middle';c.fillText(t,bx+bw/2,y+8);c.textAlign='left';c.textBaseline='top';p.btns.push({id:'mycard',x:bx,y:y-18,w:bw,h:44})}y+=58}
+ const newbie=!days.length&&!Object.keys(best).length&&!wdays.length; /* 第一次打開：第 1 課亮黃色當主按鈕，暖身先退到次要 */
+ const bottomH=96, gap=12, NL=LESSONS.length, rowH=(H-y-bottomH-50-gap*(NL-1))/NL;
+ const mast=i=>{const b=best[i],L=LESSONS[i];return !!b&&(L.test&&!L.real?b.ok>=9:b.ok>=b.n)},nextI=LESSONS.findIndex((L,i)=>!mast(i)); /* 第一個還沒過關的課＝建議下一步（第 6 課測驗 9/10 就算過） */
+ LESSONS.forEach((L,i)=>{const id='L'+i,hov=p.hover===id||(newbie&&i===0&&!p.hover);p.btns.push({id,x:pad,y,w:W-pad*2,h:rowH});
   c.fillStyle=hov?ACC:BTN;rr(c,pad,y,W-pad*2,rowH,18);c.fill();
-  c.beginPath();c.arc(pad+46,y+rowH/2,26,0,Math.PI*2);c.fillStyle=hov?DARK:ACC;c.fill();c.fillStyle=hov?ACC:DARK;c.font=FH(700,32);c.textAlign='center';c.textBaseline='middle';c.fillText(String(i+1),pad+46,y+rowH/2+1);
+  if(i===nextI&&!hov){c.lineWidth=5;c.strokeStyle=ACC;rr(c,pad+2.5,y+2.5,W-pad*2-5,rowH-5,16);c.stroke();c.font=FH(700,20);const tw2=c.measureText(tx(S.nextUp)).width+22;c.fillStyle=ACC;rr(c,W-pad-tw2-24,y-19,tw2,24,8);c.fill();c.fillStyle=DARK;c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.nextUp),W-pad-tw2/2-24,y-7)} /* 標籤騎在框線上，不擠標題 */
+  const ms=mast(i);c.beginPath();c.arc(pad+46,y+rowH/2,26,0,Math.PI*2);c.fillStyle=hov?DARK:ms?GOOD:ACC;c.fill(); /* 過關的課：綠圈打勾 */
+  if(ms)icon(c,'check',pad+28,y+rowH/2-18,36,hov?GOOD:DARK);else{c.fillStyle=hov?ACC:DARK;c.font=FH(700,32);c.textAlign='center';c.textBaseline='middle';c.fillText(String(i+1),pad+46,y+rowH/2+1)}
   const b=best[i];const right=b?`${b.ok}/${b.n}`:'';c.font=FH(700,34);const rw=right?c.measureText(right).width+40:20;
   if(right){c.fillStyle=hov?DARK:ACC;c.textAlign='right';c.fillText(right,W-pad-24,y+rowH/2)}
   const tw=W-pad*2-100-rw,nar=W<1000;c.textAlign='left';c.textBaseline='top';
-  c.font=FH(700,nar?34:36);const tl=wrap(c,tx(L.t),tw).slice(0,nar?2:1);c.font=FB(400,nar?24:23);let dl=wrap(c,tx(L.d),tw);
-  const room=Math.max(1,Math.floor((rowH-16-tl.length*(nar?37:40))/(nar?29:28)));if(dl.length>room){dl=dl.slice(0,room);dl[room-1]+='…'}
-  let ty=y+(rowH-(tl.length*(nar?37:40)+dl.length*(nar?29:28)))/2;c.fillStyle=hov?DARK:INK;c.font=FH(700,nar?34:36);for(const l of tl){c.fillText(l,pad+90,ty);ty+=nar?37:40}
-  c.font=FB(400,nar?24:23);c.fillStyle=hov?'rgba(16,38,29,.85)':MUTED;for(const l of dl){c.fillText(l,pad+90,ty);ty+=nar?29:28}
+  c.font=FH(700,nar?37:36);const tl=wrap(c,tx(L.t),tw).slice(0,nar?2:1);c.font=FB(400,nar?30:23);let dl=wrap(c,tx(L.d),tw); /* 手機字放大：40–60 歲眼睛 */
+  const room=Math.max(1,Math.floor((rowH-12-tl.length*(nar?40:40))/(nar?34:28)));if(dl.length>room){dl=dl.slice(0,room);dl[room-1]+='…'}
+  let ty=y+(rowH-(tl.length*(nar?40:40)+dl.length*(nar?34:28)))/2;c.fillStyle=hov?DARK:INK;c.font=FH(700,nar?37:36);for(const l of tl){c.fillText(l,pad+90,ty);ty+=nar?40:40}
+  c.font=FB(400,nar?30:23);c.fillStyle=hov?'rgba(16,38,29,.85)':MUTED;for(const l of dl){c.fillText(l,pad+90,ty);ty+=nar?34:28}
   y+=rowH+gap});
  const by=H-bottomH-30, bw=(W-pad*2-20)/2;
- btn(c,p,'check',pad,by,bw,bottomH-10,tx(S.check),{size:34});
- btn(c,p,'lang',pad+bw+20,by,bw,bottomH-10,tx(S.langBtn),{size:34});
+ /* 語言鈕上方已有；只有 VR（看不到網頁按鈕）才在面板上放 */
+ if(vrMode){btn(c,p,'check',pad,by,bw,bottomH-10,tx(S.check),{size:34});btn(c,p,'lang',pad+bw+20,by,bw,bottomH-10,tx(S.langBtn),{size:34})}
+ else{const wd=wdays.includes(new Date().toLocaleDateString('sv')),wn=warmStreak(),wl=wd?(lang==='zh'?'✓ 今天暖身完成':'✓ Warmed up today'):tx(S.warm),ws=wn>1?(lang==='zh'?`連續 ${wn} 天`:`${wn}-day streak`):'';
+  /* 今天做完了就變成次要按鈕（還是可以再做）；連續天數寫在按鈕上緣 */
+  c.font=FH(700,W<1000?32:34);const wz=Math.min(W<1000?32:34,Math.floor((W<1000?32:34)*(bw-36)/c.measureText(wl).width));btn(c,p,'warm',pad,by,bw,bottomH-10,wl,{size:wz,pri:!wd&&!newbie});
+  if(ws){c.font=FB(700,24);const tw=c.measureText(ws).width+24;c.fillStyle='#ff9a3c';rr(c,pad+bw-tw-12,by-14,tw,30,10);c.fill();c.fillStyle=DARK;c.textAlign='center';c.textBaseline='middle';c.fillText(ws,pad+bw-12-tw/2,by+2)}btn(c,p,'check',pad+bw+20,by,bw,bottomH-10,tx(S.check),{size:W<1000?32:34})}
 };
 cardP.draw=(c,p,W,H)=>{bg(c,W,H);const f=CARD[cardMode];if(f)f(c,p,W,H)};
 const pad=50;
-function cardButtons(c,p,W,H,list){const bh=92,by=H-bh-38,g=20;const bw=(W-pad*2-g*(list.length-1))/list.length;list.forEach((b,i)=>btn(c,p,b[0],pad+i*(bw+g),by,bw,bh,b[1],{pri:b[2],badge:b[2]&&vrMode?'A':null,size:W<1000?34:38}));return by}
+function cardButtons(c,p,W,H,list){const bh=W<1000?100:92,by=H-bh-38,g=20;const bw=(W-pad*2-g*(list.length-1))/list.length;list.forEach((b,i)=>btn(c,p,b[0],pad+i*(bw+g),by,bw,bh,b[1],{pri:b[2],badge:b[2]&&vrMode?'A':null,size:W<1000?(list.length>2?34:39):38}));return by}
 function heading(c,text,y,W,size=56,col=INK){c.fillStyle=col;c.font=FH(700,size);c.textAlign='left';c.textBaseline='top';const L=wrap(c,text,W-pad*2);L.forEach((l,i)=>c.fillText(l,pad,y+i*size*1.05));return y+L.length*size*1.05}
-function ruleList(c,items,y,W,maxY){let fs=30;for(;fs>=22;fs-=2){let h=0;c.font=FB(400,fs);for(const [a,b] of items){h+=fs*1.35+measure(c,tx(b),W-pad*2-40,fs*1.32)+fs*.7}if(y+h<=maxY)break}
+function ruleList(c,items,y,W,maxY){let fs=W<1000?38:30;for(;fs>=22;fs-=2){ /* 手機：規則字從 38 起跳，放不下才縮 */let h=0;c.font=FB(400,fs);for(const [a,b] of items){h+=fs*1.35+measure(c,tx(b),W-pad*2-40,fs*1.32)+fs*.7}if(y+h<=maxY)break}
  for(const [a,b] of items){c.fillStyle=ACC;c.fillRect(pad,y+fs*.4,14,14);c.font=FH(700,fs*1.3);c.textAlign='left';c.textBaseline='top';c.fillText(tx(a),pad+36,y);y+=fs*1.35;c.fillStyle=MUTED;c.font=FB(400,fs);y=para(c,tx(b),pad+36,y,W-pad*2-40,fs*1.32)+fs*.7}return y}
+/* 上方小條：一眼掃完的短詞（出局●○、你在哪、誰在壘上），不重複寫「兩出局」 */
+function hudHTML(sc,demo){const o=sc.outs,dots='<b>'+'●'.repeat(o)+'</b>'+'○'.repeat(3-o),zh=lang==='zh',oth=(sc.def?sc.on:sc.on.filter(b=>b!==sc.you)).slice().sort();
+ const me=sc.def?(zh?'你是'+tx(POSN[sc.hit.f]):'You: '+POSN[sc.hit.f].en):(zh?'你在'+tx(BN[sc.you]):'You: '+BN[sc.you].en);
+ const rn=oth.length?(zh?oth.map(b=>tx(BN[b])[0]).join('')+'壘有人':'On '+oth.map(b=>BN[b].en).join(', ')):(sc.def?(zh?'壘上無人':'Bases empty'):'');
+ return (zh?'出局 ':'OUTS ')+dots+(demo&&sc.def?'':'<i>・</i>'+me)+(rn?'<i>・</i>'+rn:'')} /* 守備示範：轉播視角不是你，省掉「你是游擊手」，手機一行放得下 */
+/* 做決定時人已經在跑：第 4 課繞壘跑向三壘、c5 快到二壘，標題照實寫，不寫出發的壘 */
+function movShort(sc){const mv=sc.round?(lang==='zh'?'跑向'+tx(BN[sc.to[0]]):'Heading to '+BN[sc.to[0]].en):sc.startAt?(lang==='zh'?'快到'+tx(BN[sc.startAt[1]]):'Nearing '+BN[sc.startAt[1]].en):null;if(!mv||sc.def)return sitShort(sc);const o=lang==='zh'?['無人出局','一出局','兩出局'][sc.outs]:['0 outs','1 out','2 outs'][sc.outs];return lang==='zh'?`${mv}・${o}`:`${mv} · ${o}`}
 function sitShort(sc){const o=lang==='zh'?['無人出局','一出局','兩出局'][sc.outs]:['0 outs','1 out','2 outs'][sc.outs];if(sc.def)return `${tx(POSN[sc.hit.f])}・${o}`;return lang==='zh'?`${tx(BN[sc.you])}・${o}`:`${BN[sc.you].en} base · ${o}`}
-function sitLine(sc){if(sc.def){const on=sc.on;if(lang==='zh')return `你是${tx(POSN[sc.hit.f])}，${['無人出局','一出局','兩出局'][sc.outs]}，${on.length?on.map(b=>tx(BN[b])).join('、')+'有跑者':'壘上無人'}。`;return `You're the ${POSN[sc.hit.f].en}. ${['No outs','1 out','2 outs'][sc.outs]}. ${on.length?'Runners on '+on.map(b=>BN[b].en).join(' and '):'Bases empty'}.`}
+function sitLine(sc){if(sc.def){const on=sc.on;if(lang==='zh')return `你是${tx(POSN[sc.hit.f])}，${['無人出局','一出局','兩出局'][sc.outs]}，${on.length?on.map(b=>tx(BN[b])).join('、')+'有跑者':'壘上無人'}。`;return `You're the ${POSN[sc.hit.f].en}. ${['No outs','1 out','2 outs'][sc.outs]}. ${on.length?(on.length>1?'Runners on ':'Runner on ')+on.map(b=>BN[b].en).join(' and '):'Bases empty'}.`}
  const others=sc.on.filter(b=>b!==sc.you);
  if(lang==='zh'){let s=`你在${tx(BN[sc.you])}，${['無人出局','一出局','兩出局'][sc.outs]}`;if(others.length)s+=`，${others.map(b=>tx(BN[b])).join('、')}有跑者`;return s+'。'}
- let s=`You're on ${BN[sc.you].en}. ${['No outs','1 out','2 outs'][sc.outs]}.`;if(others.length)s+=` Teammate on ${others.map(b=>BN[b].en).join(' and ')}.`;return s}
+ let s=`You're on ${BN[sc.you].en}. ${['No outs','1 out','2 outs'][sc.outs]}.`;if(others.length)s+=` ${others.length>1?'Teammates':'Teammate'} on ${others.map(b=>BN[b].en).join(' and ')}.`;return s}
 const playOf=(i,n)=>lang==='zh'?`第 ${i} / ${n} 球`:`Play ${i} of ${n}`;
 const CARD={
  rules(c,p,W,H){const L=LESSONS[lesson.i];let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';c.fillText(lang==='zh'?`第 ${lesson.i+1} 課`:`Lesson ${lesson.i+1}`,pad,y);y+=42;
   y=heading(c,tx(L.t),y,W,54)+22;const by=cardButtons(c,p,W,H,[['menu',tx(S.back)],['start',tx(S.start),true]]);ruleList(c,L.rules,y,W,by-20)},
  check(c,p,W,H){let y=48;y=heading(c,tx(S.checkT),y,W,56)+22;const by=cardButtons(c,p,W,H,[['menu',tx(S.back),true]]);ruleList(c,CHECK,y,W,by-20)},
- sit(c,p,W,H){const sc=cur.sc,n=lesson.list.length;let y=40;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';c.fillText(`${tx(LESSONS[lesson.i].t)} · ${playOf(lesson.idx+1,n)}`,pad,y);y+=50;
-  const by=cardButtons(c,p,W,H,[['play',tx(S.play),true]]);const narrow=W<1000;
-  if(narrow){const r=Math.min(170,(by-y)*.28);diamond(c,W/2,y+r+24,r,sc);y+=r*2+70;outsRow(c,pad,y,sc.outs);y+=46;c.fillStyle=INK;c.font=FH(700,46);y=para(c,sitLine(sc),pad,y,W-pad*2,50)+14;
-   const h=LESSONS[lesson.i].hint;if(h){c.fillStyle=MUTED;c.font=FB(400,30);para(c,tx(h),pad,y,W-pad*2,40)}}
-  else{const r=Math.min(205,(by-y-60)/2.35);diamond(c,pad+r+28,y+(by-y)/2-10,r,sc);const x=pad+r*2+120,tw=W-x-pad;let ty=y+10;c.fillStyle=INK;c.font=FH(700,54);ty=para(c,sitLine(sc),x,ty,tw,58)+20;outsRow(c,x,ty+18,sc.outs);ty+=64;
+ sit(c,p,W,H){const sc=cur.sc,n=lesson.list.length;let y=40;c.fillStyle=ACC;c.font=FH(700,W<1000?34:30);c.textAlign='left';c.textBaseline='top';c.fillText(`${lesson.warm?(lesson.unsolved?(lang==='zh'?'還沒答對過的題':'Unsolved plays'):tx(S.warm)):tx(LESSONS[lesson.i].t)} · ${playOf(lesson.idx+1,n)}`,pad,y);y+=50;
+  {const R=lesson.results;if(R.length&&(LESSONS[lesson.i].test||lesson.warm)){let x=pad;for(let k=0;k<n;k++){const r=R[k];c.fillStyle=!r?'rgba(255,255,255,.18)':r.ok?GOOD:BAD;c.beginPath();c.arc(x+11,y+11,11,0,7);c.fill();x+=30}
+   if(LESSONS[lesson.i].real&&R.every(r=>r.ok)){c.fillStyle=ACC;c.font=FB(700,26);c.fillText(lang==='zh'?'全對中！嫁禍卡還有機會':'Perfect so far',x+10,y-2)}y+=38}} /* 測驗中看得到自己對了幾球 */
+  const by=cardButtons(c,p,W,H,[...(vrMode?[['menu',tx(S.menu)]]:[]),['play',tx(S.play),true]]);const narrow=W<1000;
+  if(narrow){const r=Math.min(170,(by-y)*.28);diamond(c,W/2,y+r+24,r,sc);y+=r*2+70;outsRow(c,pad,y,sc.outs);rolePill(c,W-pad,y,sc);y+=46;c.fillStyle=INK;c.font=FH(700,46);y=para(c,sitLine(sc),pad,y,W-pad*2,50)+14;
+   const h=LESSONS[lesson.i].hint;if(h){c.fillStyle=ACC;c.font=FB(600,34);y=para(c,tx(h),pad,y,W-pad*2,44)+22}
+   /* 直式手機也放「每球前檢查」清單（原本只有寬版有，下半張卡是空的） */
+   const hs=h?tx(h).toLowerCase():'',dup=q=>hs.includes(tx(q).toLowerCase().slice(0,lang==='zh'?3:6)); /* 提示已經問過的就不重複 */
+   const mixed=lesson.warm||LESSONS[lesson.i].test,qs=(mixed?(sc.def?DEFQ:SITQ.slice(0,3)):sc.L===2?[]:(sc.def?DEFQ:sc.L===3?SITQ.slice(0,2).concat(SITQ.slice(3)):SITQ.slice(0,3))).filter(q=>!dup(q)); /* 混合題（測驗／暖身）：每球同一組問題，不會從問題猜出題型 */ /* 第 3 課兩出局＝擊出就跑，不問「被迫嗎／球在前後」 */
+   if(qs.length&&y+40+56<=by-24){y+=6;c.fillStyle=MUTED;c.font=FB(600,26);c.fillText(lang==='zh'?'投球前，心裡先答：':'Before the pitch, answer in your head:',pad,y);y+=40}
+   /* 「心裡先答」的問句：用黃色箭頭，不畫方框（方框看起來像可以勾） */
+   c.font=FB(500,36);for(const q of qs){if(y>by-80)break;c.fillStyle=ACC;c.beginPath();c.moveTo(pad+4,y+12);c.lineTo(pad+22,y+23);c.lineTo(pad+4,y+34);c.closePath();c.fill();c.fillStyle=INK;y=para(c,tx(q),pad+40,y,W-pad*2-40,46)+10}}
+  else{const r=Math.min(205,(by-y-60)/2.35);diamond(c,pad+r+28,y+(by-y)/2-10,r,sc);const x=pad+r*2+120,tw=W-x-pad;let ty=y+10;c.fillStyle=INK;c.font=FH(700,54);ty=para(c,sitLine(sc),x,ty,tw,58)+20;outsRow(c,x,ty+18,sc.outs);rolePill(c,x+tw,ty+18,sc);ty+=64;
    const h=LESSONS[lesson.i].hint;if(h){c.fillStyle=ACC;c.font=FB(600,30);ty=para(c,tx(h),x,ty,tw,40)+18}
-   c.fillStyle=MUTED;c.font=FB(400,27);for(const q of (sc.def?DEFQ:sc.L===3?SITQ.slice(0,2).concat(SITQ.slice(3)):SITQ.slice(0,3))){if(ty>by-60)break;c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,ty+12,10,10);c.fillStyle=MUTED;ty=para(c,tx(q),x+24,ty,tw-24,36)+4}}},
+   c.fillStyle=MUTED;c.font=FB(400,27);for(const q of (lesson.warm||LESSONS[lesson.i].test)?(sc.def?DEFQ:SITQ.slice(0,3)):sc.L===2?[]:(sc.def?DEFQ:sc.L===3?SITQ.slice(0,2).concat(SITQ.slice(3)):SITQ.slice(0,3))){if(ty>by-60)break;c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,ty+12,10,10);c.fillStyle=MUTED;ty=para(c,tx(q),x+24,ty,tw-24,36)+4}}},
  result(c,p,W,H){const sc=cur.sc,ch=cur.choice,ok=ch===sc.ans;let y=30;
   let col,ic,txt;if(cur.auto){col=ACC;ic='check';txt=`${tx(S.showing)}: ${tx(OPT[sc.ans].l)}`}else if(ch==='none'){col=BAD;ic='clock';txt=tx(S.slow)}else if(ok){col=GOOD;ic='check';txt=tx(S.right)}else{col=BAD;ic='cross';txt=tx(S.wrong)}
-  c.fillStyle=col;rr(c,pad-10,y,W-pad*2+20,104,20);c.fill();icon(c,ic,pad+12,y+18,68,DARK);c.fillStyle=DARK;c.font=FH(700,58);c.textAlign='left';c.textBaseline='middle';c.fillText(txt,pad+100,y+56);y+=128;
+  c.fillStyle=col;rr(c,pad-10,y,W-pad*2+20,104,20);c.fill();icon(c,ic,pad+12,y+18,68,DARK);c.fillStyle=DARK;c.font=FH(700,58);c.textAlign='left';c.textBaseline='middle';c.fillText(txt,pad+100,y+56);
+  {const oc=sc.call&&sc.call[cur.auto?sc.ans:ch];const tw=c.measureText(txt).width;if(oc&&oc.length&&oc.length<=2){const two=oc.length>1;c.font=FB(700,two?28:32);const L=oc.map(([b,ty])=>`${tx(BN[b])} ${lang==='zh'?CALL[ty].zh:CALL[ty].en}`),pw=Math.max(...L.map(t=>c.measureText(t).width))+44,px=W-pad-pw+4,h1=two?46:60;
+   if(px>pad+100+tw+16)oc.forEach(([b,ty],k)=>{const py=y+52-(oc.length*h1)/2+k*h1+2;c.fillStyle='rgba(8,28,20,.82)';rr(c,px,py,pw,h1-6,10);c.fill();c.fillStyle=CALL[ty].c;c.beginPath();c.arc(px+19,py+(h1-6)/2,9,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.fillText(L[k],px+32,py+(h1-6)/2)})}} /* 這球最後怎麼了：沒看清楚判決牌也知道 */
+  y+=128;
   c.font=FB(600,30);c.textBaseline='top';c.fillStyle=INK;
-  if(!cur.auto){const yl=ch==='none'?(lang==='zh'?'時間內沒有決定':'No decision in time'):(lang==='zh'?`你選「${tx(OPT[ch].l)}」・${cur.rt.toFixed(1)} 秒`:`You chose ${tx(OPT[ch].l)} · ${cur.rt.toFixed(1)} s`);c.fillText(yl,pad,y);y+=42;
-   if(!ok){c.fillStyle=ACC;c.fillText(lang==='zh'?`正確判斷：${tx(OPT[sc.ans].l)}`:`Right call: ${tx(OPT[sc.ans].l)}`,pad,y);y+=42}}
-  const by=cardButtons(c,p,W,H,cur.auto?[['watch',tx(S.watchAgain)],['next',lesson.idx+1>=lesson.list.length?tx(S.finish):tx(S.next),true]]:[['watch',tx(S.watch)],['next',lesson.idx+1>=lesson.list.length?tx(S.finish):tx(S.next),true]]);
+  /* 從總結點回來看：先補一行當時的局面（出局、你在哪、誰在壘上） */
+  if(cur.fromSum){const nR=lesson.results.length,ci=cur.ci??lesson.list.indexOf(sc);c.fillStyle=MUTED;c.font=FB(600,28);c.fillText(`${ci+1}/${nR}  `+hudHTML(sc).replace(/<[^>]+>/g,''),pad,y+10,W-pad*2-200);
+   /* ‹ › 直接看上一球／下一球，不用每次回總結 */
+   [['pv','‹',ci>0,W-pad-184],['nv','›',ci<nR-1,W-pad-86]].forEach(([bid,lb,on,bx])=>{const hov=p.hover===bid&&on;c.globalAlpha=on?1:.3;c.fillStyle=hov?ACC:BTN;rr(c,bx,y-6,86,64,14);c.fill();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.35)';c.stroke();c.fillStyle=hov?DARK:INK;c.font=FH(700,52);c.textAlign='center';c.textBaseline='middle';c.fillText(lb,bx+43,y+24);c.textAlign='left';c.textBaseline='top';c.globalAlpha=1;if(on)p.btns.push({id:bid,x:bx-6,y:y-14,w:98,h:80})});
+   y+=72;c.font=FB(600,30);c.fillStyle=INK}
+  if(!cur.auto){const yl=ch==='none'?(lang==='zh'?'時間內沒有決定':'No decision in time'):(lang==='zh'?`你選「${tx(OPT[ch].l)}」・${cur.rt.toFixed(1)} 秒`:`You chose ${tx(OPT[ch].l)} · ${cur.rt.toFixed(1)} s`);
+   if(!ok){c.fillStyle='rgba(255,90,60,.22)';rr(c,pad-10,y-6,W-pad*2+20,44,10);c.fill();c.fillStyle=INK}c.fillText(yl,pad,y);
+   /* 答對時標速度等級：對還不夠，要快（第 7 課只有 1.8 秒） */
+   if(ok&&cur.rt!=null){const fast=cur.rt<1.5,mid=cur.rt<2.5,lb=lang==='zh'?(fast?'⚡ 實戰級':mid?'穩定':'偏慢，再快一點'):(fast?'⚡ Game speed':mid?'Steady':'A bit slow'),x1=pad+c.measureText(yl).width+18;c.font=FB(700,26);const lw=c.measureText(lb).width+24,wrapP=x1+lw>W-pad,x0=wrapP?pad:x1;if(wrapP)y+=46;
+    c.fillStyle=fast?ACC:mid?'rgba(255,255,255,.18)':'rgba(255,140,60,.35)';rr(c,x0,y-2,lw,36,10);c.fill();c.fillStyle=fast?DARK:INK;c.fillText(lb,x0+12,y+2);c.font=FB(600,30)}
+   y+=50;
+   if(!ok){c.fillStyle='rgba(60,210,120,.22)';rr(c,pad-10,y-6,W-pad*2+20,44,10);c.fill();c.fillStyle=ACC;c.fillText(lang==='zh'?`正確判斷：${tx(OPT[sc.ans].l)}`:`Right call: ${tx(OPT[sc.ans].l)}`,pad,y);y+=50}}
+  const vrBack=vrMode?[['menu',tx(S.menu)]]:[];
+  const by=cardButtons(c,p,W,H,cur.fromSum?[['watch',tx(cur.auto?S.watchAgain:S.watch)],['sum',tx(S.backSum),true]]:cur.auto?[['watch',tx(S.watchAgain)],...vrBack,['next',lesson.idx+1>=lesson.list.length?tx(S.finish):tx(S.next),true]]:[['watch',tx(S.watch),!ok],...vrBack,['next',lesson.idx+1>=lesson.list.length?tx(S.finish):tx(S.next),ok]]); /* 答錯時主按鈕是「看正確示範」 */
   const wt=(!cur.auto&&!ok&&ch!=='none'&&sc.w&&sc.w[ch])?tx(sc.w[ch]):null;
-  let fs=31;for(;fs>=22;fs-=1.5){c.font=FB(400,fs);const h=fs*1.4+measure(c,tx(sc.why),W-pad*2,fs*1.34)+(wt?fs*2.2+measure(c,wt,W-pad*2,fs*1.34):0);if(y+14+h<=by-16)break}
+  let fs=W<1000?40:31;for(;fs>=22;fs-=1.5){c.font=FB(400,fs);const h=fs*1.4+measure(c,tx(sc.why),W-pad*2,fs*1.34)+(wt?fs*2.2+measure(c,wt,W-pad*2,fs*1.34):0);if(y+14+h<=by-16)break}
   y+=14;c.textAlign='left';c.textBaseline='top';c.fillStyle=ACC;c.font=FH(700,fs*1.15);c.fillText(tx(S.why),pad,y);y+=fs*1.4;c.fillStyle=INK;c.font=FB(400,fs);y=para(c,tx(sc.why),pad,y,W-pad*2,fs*1.34);
   if(wt){y+=fs*.8;c.fillStyle=BAD;c.font=FH(700,fs*1.15);c.fillText(tx(S.would),pad,y);y+=fs*1.4;c.fillStyle=MUTED;c.font=FB(400,fs);para(c,wt,pad,y,W-pad*2,fs*1.34)}},
- summary(c,p,W,H){const L=LESSONS[lesson.i],s=lesson.sum,test=!!L.test,last=lesson.i>=LESSONS.length-1,won=L.real&&s.ok===s.n;let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';c.fillText(tx(L.t),pad,y);y+=42;
-  const nar=W<1000;y=heading(c,tx(test?S.tdone:S.done),y,W,58)+16;c.fillStyle=INK;c.font=FH(700,nar?118:150);c.textBaseline='top';c.fillText(`${s.ok}/${s.n}`,pad,y);const sw=c.measureText(`${s.ok}/${s.n}`).width;
+ summary(c,p,W,H){const L=LESSONS[lesson.i],s=lesson.sum,test=!!L.test,last=lesson.i>=LESSONS.length-1,won=L.real&&s.ok===s.n&&!lesson.drill;let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';const reDrill=lesson.drill&&!lesson.fresh&&!lesson.uFirst; /* 暖身本身也是抽題（drill），fresh＝今天這一輪 */c.fillText((lesson.warm?(lesson.unsolved?(lang==='zh'?'還沒答對過的題':'Unsolved plays'):tx(S.warm)):tx(L.t))+(reDrill?tx(S.drillT):''),pad,y);
+  /* 測驗／暖身：右上角「分享戰績」小按鈕（拿到嫁禍卡的另有分享卡） */
+  if((test||lesson.warm)&&(!lesson.drill||lesson.fresh)&&!won&&!vrMode){const t=lang==='zh'?'分享戰績 ›':'Share score ›',hov=p.hover==='brag';c.font=FB(700,26);const bw=c.measureText(t).width+30,bx=W-pad-bw;c.fillStyle=hov?ACC:'rgba(230,242,74,.16)';rr(c,bx,y-6,bw,44,12);c.fill();c.lineWidth=2.5;c.strokeStyle=ACC;c.stroke();c.fillStyle=hov?DARK:ACC;c.textBaseline='middle';c.fillText(t,bx+15,y+16);c.textBaseline='top';p.btns.push({id:'brag',x:bx,y:y-12,w:bw,h:56})}
+  y+=42;
+  const nar=W<1000;y=heading(c,tx(lesson.unsolved?{zh:'練完了',en:'Done'}:lesson.warm?S.warmDone:test?S.tdone:S.done),y,W,58)+16;c.fillStyle=INK;c.font=FH(700,nar?118:150);c.textBaseline='top';c.fillText(`${s.ok}/${s.n}`,pad,y);const sw=c.measureText(`${s.ok}/${s.n}`).width;
   const st=s.ok===s.n?3:s.ok/s.n>=.8?2:s.ok/s.n>=.6?1:0;const sx=pad+sw+(nar?30:50);for(let i=0;i<3;i++)star(c,sx+(nar?26:30)+i*(nar?60:74),y+(nar?46:60),nar?26:32,i<st);
-  if(s.avg!=null){c.fillStyle=MUTED;c.font=FB(400,nar?24:28);c.fillText(`${tx(S.avg)}: ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,sx,y+(nar?86:108))}y+=nar?140:170;
-  const chips=lesson.results;const cw=Math.min(80,(W-pad*2)/chips.length-10);chips.forEach((r,i)=>{c.fillStyle=r.ok?GOOD:BAD;rr(c,pad+i*(cw+10),y,cw,22,8);c.fill()});y+=50;
-  const nx=!last?[['nextL',tx(S.nextL),true]]:[['menu',tx(S.menu),true]];const by=cardButtons(c,p,W,H,[['retry',tx(S.retry)],...(!last?[['menu',tx(S.menu)]]:[]),...nx]);
+  if(s.avg!=null){c.fillStyle=MUTED;c.font=FB(400,nar?28:28);c.fillText(`${tx(S.avg)}: ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,sx,y+(nar?86:108))}
+  /* 破自己的紀錄：金色小章 */
+  if(s.pb){const t=lang==='zh'?`★ 新紀錄（上次 ${s.pb}）`:`★ New best (was ${s.pb})`;c.font=FB(700,nar?26:28);const tw=c.measureText(t).width+28,py=y+(nar?122:148);c.fillStyle='#f2c94c';rr(c,sx,py,tw,40,12);c.fill();c.fillStyle=DARK;c.textBaseline='middle';c.fillText(t,sx+14,py+21);c.textBaseline='top';y+=nar?36:30}
+  y+=nar?140:170;
+  const chips=lesson.results;const cw=Math.min(80,(W-pad*2)/chips.length-10);chips.forEach((r,i)=>{const x=pad+i*(cw+10),hov=p.hover==='chip'+i;c.fillStyle=r.ok?GOOD:BAD;rr(c,x,y,cw,48,10);c.fill();if(hov){c.lineWidth=4;c.strokeStyle='#ffffff';c.stroke()}
+   c.fillStyle=DARK;c.font=FH(700,cw<62?24:28);c.textAlign='center';c.textBaseline='middle';c.fillText(`${i+1}${r.ok?'✓':'✕'}`,x+cw/2,y+25);c.textAlign='left';c.textBaseline='top';p.btns.push({id:'chip'+i,x:x-5,y:y-10,w:cw+10,h:68})});y+=62; /* 色塊寫上第幾球和 ✓／✕：紅綠色弱也分得出來，也看得出可以點 */
+  /* 色塊可以點：打開那一球的解說 */
+  if(chips.length){c.fillStyle=MUTED;c.font=FB(400,nar?29:24);c.fillText(tx(S.chipHint),pad,y);y+=46}
+  const nx=!last&&!lesson.warm?[['nextL',tx(S.nextL),true]]:[['menu',tx(S.menu),true]];const miss=s.ok<s.n&&!vrMode; /* 有錯題：主按鈕改「重練錯題」；手機左上已有回選單，所以拿掉選單鈕 */
+  const noRetry=a=>lesson.unsolved&&SC.every(x=>got[x.id])?a.filter(b=>b[0]!=='retry'):a; /* 全部答對過了：不留會彈回選單的「再練一次」 */
+  const by=cardButtons(c,p,W,H,noRetry(miss?[['drill',tx(S.drill),true],['retry',tx(S.retry)],nx[0].slice(0,2)]:[['retry',tx(S.retry)],...(won&&!vrMode?[['share',tx(S.share),true]]:!last&&!lesson.warm?[['menu',tx(S.menu)]]:[]),...(won&&!vrMode?[nx[0].slice(0,2)]:nx)]));
   if(won){drawBlame(c,pad,y,W-pad*2,Math.min(by-24-y,340),s);return}
-  c.fillStyle=INK;c.font=FB(400,32);const msg=L.real?S.realMiss:test?(s.ok>=9?S.ready:S.review):(s.ok===s.n?S.perfect:S.good);para(c,tx(msg),pad,y,W-pad*2,42)},
+  c.fillStyle=INK;c.font=FB(400,32);const msg=lesson.unsolved&&s.ok===s.n?{zh:'這幾題都答對了！',en:'All of these solved!'}:lesson.warm&&!reDrill&&s.ok===s.n?S.warmOK:lesson.warm&&reDrill&&s.ok===s.n?{zh:'錯的都補回來了！明天再來暖身。',en:'All fixed. See you tomorrow.'}:L.real&&s.n-s.ok===1?{zh:'就差 1 題就拿到嫁禍卡！趁手感還在，再拚一次。',en:'One play short of a Blame Card. Go again while it is fresh.'}:L.real?S.realMiss:test&&!lesson.warm?(s.ok>=9?S.ready:s.ok===8?{zh:'就差 1 題就達標（9/10）！再試一次。',en:'One short of 9/10. Try once more.'}:S.review):(s.ok===s.n?S.perfect:s.ok/s.n<.6?S.low:S.good);y=para(c,tx(msg),pad,y,W-pad*2,42);
+  if(lesson.unsolved){const g=SC.filter(x=>got[x.id]).length;y+=6;c.fillStyle=ACC;c.font=FB(700,30);c.fillText(lang==='zh'?`總進度：答對過 ${g}/${SC.length} 題`:`Overall: ${g}/${SC.length} solved`,pad,y);y+=46}
+  if(lesson.allSolved){const t=lang==='zh'?`★ ${SC.length} 題全部答對過了！`:`★ All ${SC.length} plays solved!`;y+=12;c.font=FB(800,nar?32:30);const tw=Math.min(W-pad*2,c.measureText(t).width+36);c.fillStyle='#f2c94c';rr(c,pad,y,tw,54,14);c.fill();c.fillStyle=DARK;c.textBaseline='middle';c.fillText(t,pad+18,y+28,tw-36);c.textBaseline='top';y+=66}
+  /* 測驗／暖身錯的題目，指回它們所屬的課（第幾課錯幾題） */
+  if(test||lesson.warm){const cnt={};for(const r of lesson.results)if(!r.ok){const sc=SC.find(x=>x.id===r.id);if(sc&&!LESSONS[sc.L].test)cnt[sc.L]=(cnt[sc.L]||0)+1}
+   const ks=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||a-b);if(ks.length){y+=14;c.fillStyle=ACC;c.font=FB(600,30);c.fillText(tx(S.rx),pad,y);y+=46;
+    /* 每一課一顆可以點的按鈕：點了直接進那一課 */
+    for(const k of ks){if(y+58>by-14)break;const t=(lang==='zh'?`第 ${k+1} 課「${tx(LESSONS[k].t).split('：')[0]}」錯 ${cnt[k]} 題`:`Lesson ${k+1}: ${tx(LESSONS[k].t).split(':')[0]} (${cnt[k]} missed)`)+'  ›';
+     c.font=FB(700,28);const bw=Math.min(W-pad*2,c.measureText(t).width+40);c.fillStyle='rgba(230,242,74,.14)';rr(c,pad,y,bw,54,14);c.fill();c.lineWidth=2.5;c.strokeStyle=ACC;c.stroke();
+     c.fillStyle=ACC;c.textBaseline='middle';c.fillText(t,pad+20,y+28,bw-40);c.textBaseline='top';p.btns.push({id:'rx'+k,x:pad,y,w:bw,h:54});y+=66}}}},
 };
+/* 把嫁禍卡畫成一張 PNG：手機支援就叫出系統分享（可選 LINE），不支援就顯示圖片讓人長按存檔 */
+/* 分享前問一次持卡人（預填上次的名字，只存在這支手機） */
+$('#shx').onclick=()=>{$('#sharebox').hidden=true};$('#shcp').onclick=()=>{const ta=$('#shtx');ta.focus();ta.select();ta.setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?(lang==='zh'?'已複製，可以貼到 LINE 群組':'Copied.'):(lang==='zh'?'請長按文字，選「全選」再複製':'Long-press the text to copy it.'))};$('#shline').onclick=()=>{setTimeout(()=>{$('#sharebox').hidden=true},300)};
+function askHolder(){return new Promise(res=>{const f=$('#namebox'),i=$('#nm');i.value=holder;f.hidden=false;setTimeout(()=>i.focus(),50);
+ const done=v=>{i.blur();f.hidden=true;try{scrollTo(0,0)}catch(e){}setTimeout(onResize,150);f.onsubmit=null;$('#nmskip').onclick=$('#nmx').onclick=null;res(v)};$('#nmx').onclick=()=>done(null);f.onsubmit=e=>{e.preventDefault();holder=i.value.trim().slice(0,12);save();done(holder)};$('#nmskip').onclick=()=>done('')})}
+/* 分享戰績文字：手機叫出分享（可選 LINE），不支援就複製到剪貼簿 */
+async function shareScore(){const s=lesson.sum,L=LESSONS[lesson.i],wn=warmStreak(),zh=lang==='zh',name=lesson.warm?tx(S.warm):tx(L.t);
+ const t=(zh?`中山海神隊・跑壘判斷力｜${name} ${s.ok}/${s.n}`:`Zhongshan Poseidon · Baserunning IQ | ${name} ${s.ok}/${s.n}`)+(s.avg!=null?(zh?`（平均 ${s.avg.toFixed(1)} 秒）`:` (avg ${s.avg.toFixed(1)} s)`):'')+(wn>1?(zh?`・暖身連續 ${wn} 天`:` · ${wn}-day warm-up streak`):'')+(zh?'\n一起來練：':'\nTrain with us: ')+location.origin+location.pathname;
+ try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);toast(zh?'已複製，可以貼到 LINE 群組':'Copied. Paste it in the team chat.')}catch(e){openShareBox(t)}}
+/* 分享和複製都被擋（LINE 內建瀏覽器常見）：開一張可以選取的文字框＋「傳到 LINE」 */
+function openShareBox(t){const b=$('#sharebox'),ta=$('#shtx');ta.value=t;$('#shline').href='https://line.me/R/share?text='+encodeURIComponent(t);b.hidden=false;setTimeout(()=>{ta.focus();ta.select()},50)}
+function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+async function shareBlame(sv){const who=await askHolder();if(who===null)return;const s=sv||lesson.sum,cv=document.createElement('canvas');cv.width=900;cv.height=600;const c=cv.getContext('2d');
+ /* 分享用的圖：金卡撐滿整張，內容上下排開（標題→規則→茶代酒→虛線→持卡人與日期→成績章→隊名），不留大片空白 */
+ c.fillStyle='#0b3024';c.fillRect(0,0,900,600);const x=24,y=24,w=852,h=552;c.fillStyle='#f2c94c';rr(c,x,y,w,h,24);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+12,y+12,w-24,h-24,16);c.stroke();
+ c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,72);c.fillText(tx(S.card),x+40,y+36);
+ c.font=FH(700,28);c.textAlign='right';c.fillText(`${tx(S.cardTot)} ${cards}`,x+w-40,y+62);c.textAlign='left';
+ c.font=FB(700,38);let ty=para(c,tx(S.cardRule),x+40,y+130,w-80,50)+10;c.font=FB(500,30);ty=para(c,tx(S.cardNote),x+40,ty,w-80,38)+18;
+ c.setLineDash([12,10]);c.lineWidth=3;c.beginPath();c.moveTo(x+40,ty);c.lineTo(x+w-40,ty);c.stroke();c.setLineDash([]);ty+=26;
+ c.font=FH(700,40);c.fillText((lang==='zh'?'持卡人：':'Holder: ')+(who||'＿＿＿＿＿＿'),x+40,ty,w-300);c.font=FB(500,24);if(s.cardAt)c.fillText(`${tx(S.cardAt)}${lang==='zh'?'：':': '}${s.cardAt}`,x+40,ty+54);
+ /* 右下角成績章 */
+ c.save();c.translate(x+w-150,y+h-150);c.rotate(-.12);c.strokeStyle='#b3261e';c.fillStyle='#b3261e';c.lineWidth=5;c.beginPath();c.arc(0,0,92,0,Math.PI*2);c.stroke();c.lineWidth=2;c.beginPath();c.arc(0,0,82,0,Math.PI*2);c.stroke();
+ c.textAlign='center';c.textBaseline='middle';c.font=FH(700,54);c.fillText('10/10',0,-12);c.font=FB(700,20);c.fillText(lang==='zh'?'實戰速度全對':'GAME SPEED',0,28);if(s.avg!=null){c.font=FB(600,18);c.fillText(`${lang==='zh'?'平均':'avg'} ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,0,52)}c.restore();
+ c.fillStyle=DARK;c.textAlign='left';c.textBaseline='alphabetic';c.font=FH(700,26);c.fillText(lang==='zh'?'中山海神隊・跑壘判斷力':'Zhongshan Poseidon · Baserunning IQ',x+40,y+h-58);c.font=FB(600,20);c.fillText((location.host+location.pathname).replace(/index\.html$/,''),x+40,y+h-30,w-280); /* 網址印在卡上：LINE 只傳圖時，隊友也知道去哪裡練 */
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;
+ try{const file=new File([blob],'blame-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:tx(S.shareTxt)+'\n'+location.origin+location.pathname});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const o=$('#shot');const du=cv.toDataURL('image/png');o.querySelector('img').src=du;$('#shsave').href=du;o.hidden=false}
 function drawBlame(c,x,y,w,h,s){c.save();c.fillStyle='#f2c94c';rr(c,x,y,w,h,22);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+10,y+10,w-20,h-20,16);c.stroke();
  let ty=y+28;c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,64);c.fillText(tx(S.card),x+32,ty);
  c.font=FH(700,30);c.textAlign='right';c.fillText(`${tx(S.cardTot)} ${cards}`,x+w-32,ty+16);c.textAlign='left';ty+=80;
  c.font=FB(600,32);ty=para(c,tx(S.cardRule),x+32,ty,w-64,40)+8;c.font=FB(400,26);ty=para(c,tx(S.cardNote),x+32,ty,w-64,34)+6;
  if(s.cardAt&&ty<y+h-44)c.fillText(`${tx(S.cardAt)}${lang==='zh'?'：':': '}${s.cardAt}`,x+32,ty);c.restore()}
-choiceP.draw=(c,p,W,H)=>{bg(c,W,H);if(!cur)return;const sc=cur.sc;const head=cur.auto?`${tx(S.showing)}`:(lang==='zh'?`${sitShort(sc)}，${tx(S.yourCall)}`:`${sitShort(sc)}: ${tx(S.yourCall)}`);
- c.fillStyle=ACC;c.font=FH(700,34);c.textAlign='left';c.textBaseline='top';c.fillText(head,pad-10,34);
- const n=sc.opts.length,g=18,x0=pad-24,bw=(W-x0*2-g*(n-1))/n,top=86,bh=H-top-26;const narrow=bw<330;
+choiceP.draw=(c,p,W,H)=>{bg(c,W,H);if(!cur)return;const sc=cur.sc;const head=cur.auto?`${tx(S.showing)}`:(lang==='zh'?`${movShort(sc)}，${tx(S.yourCall)}`:`${movShort(sc)}: ${tx(S.yourCall)}`);
+ c.fillStyle=ACC;c.font=FH(700,34);c.textAlign='left';c.textBaseline='top';c.fillText(head,pad-10,50);const fieldMap=pract()&&!sc.def&&!sc.coach&&sc.hit&&sc.hit.k!=='ground'; /* 第 4 課要看指導員，不給落點 */if(fieldMap)miniField(c,W-104,152,114,sc);else miniDiamond(c,W-84,66,32,sc);
+ const n=sc.opts.length,g=18,x0=pad-24,bw=(W-x0*2-g*(n-1))/n,top=fieldMap?160:118,bh=H-top-26;const narrow=bw<330;
  sc.opts.forEach((o,i)=>{const id='o'+i,x=x0+i*(bw+g);p.btns.push({id,x,y:top,w:bw,h:bh});const hov=p.hover===id,sel=p.sel===o;
-  const fill=sel?(cur.auto?ACC:'#ffffff'):hov?ACC:BTN;c.fillStyle=fill;rr(c,x,top,bw,bh,20);c.fill();if(!hov&&!sel){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=2;c.stroke()}
-  const fg=(hov||sel)?DARK:INK;const isz=narrow?52:64;icon(c,OPT[o].ic,x+22,top+18,isz,fg);
-  c.beginPath();c.arc(x+bw-34,top+34,22,0,Math.PI*2);c.fillStyle=(hov||sel)?DARK:'rgba(255,255,255,.85)';c.fill();c.fillStyle=(hov||sel)?ACC:DARK;c.font=FH(700,26);c.textAlign='center';c.textBaseline='middle';c.fillText(badge(i),x+bw-34,top+35);
-  c.fillStyle=fg;c.textAlign='left';c.textBaseline='top';let fs=narrow?40:50;c.font=FH(700,fs);while(c.measureText(tx(OPT[o].l)).width>bw-40&&fs>26){fs-=2;c.font=FH(700,fs)}
-  c.fillText(tx(OPT[o].l),x+22,top+isz+30);c.font=FB(400,narrow?21:24);c.globalAlpha=.85;para(c,tx(OPT[o].s),x+22,top+isz+34+fs,bw-40,narrow?25:28);c.globalAlpha=1})};
+  const fill=sel?(cur.auto?ACC:'#ffffff'):hov?ACC:BTN;c.fillStyle=fill;rr(c,x,top,bw,bh,20);c.fill();if(!sel){c.strokeStyle=hov?DARK:'rgba(255,255,255,.4)';c.lineWidth=3;c.stroke()}
+  const fg=(hov||sel)?DARK:INK;const isz=narrow?62:70;icon(c,OPT[o].ic,x+22,top+18,isz,fg);
+  if(vrMode||!COARSE){c.beginPath();c.arc(x+bw-34,top+34,22,0,Math.PI*2);c.fillStyle=(hov||sel)?DARK:'rgba(255,255,255,.85)';c.fill();c.fillStyle=(hov||sel)?ACC:DARK;c.font=FH(700,26);c.textAlign='center';c.textBaseline='middle';c.fillText(badge(i),x+bw-34,top+35)} /* 手機沒鍵盤：不畫 1/2 鍵位 */
+  c.fillStyle=fg;c.textAlign='left';c.textBaseline='top';let fs=narrow?54:50;c.font=FH(700,fs);while(c.measureText(tx(OPT[o].l)).width>bw-40&&fs>26){fs-=2;c.font=FH(700,fs)}
+  c.fillText(tx(OPT[o].l),x+22,top+isz+30);c.font=FB(400,narrow?32:30);para(c,tx(OPT[o].s),x+22,top+isz+38+fs,bw-40,narrow?37:35)})};
 
-function showUI(o={}){menuP.mesh.visible=!!o.menu;cardMode=o.card||null;cardP.mesh.visible=!!o.card;choiceP.mesh.visible=!!o.choice;timerBar.visible=!!o.choice&&!cur?.auto;
+function showUI(o={}){$('#back').hidden=!!o.menu;if((o.menu||o.card)&&!vrMode&&Math.abs(camera.fov-baseFov())>.01){camera.fov=baseFov();camera.updateProjectionMatrix();uiRoot.scale.set(1,1,1)} /* 卡片打開時視野直接歸位，卡片不會慢慢縮放 */if(o.menu){trail.visible=false;for(const t of fieldTags)t.visible=false}document.body.classList.toggle('inlesson',!o.menu);menuP.mesh.visible=!!o.menu;cardMode=o.card||null;cardP.mesh.visible=!!o.card;choiceP.mesh.visible=!!o.choice;timerTrack.visible=timerBar.visible=!!o.choice&&!cur?.auto;
  if(o.menu)menuP.render();if(o.card)cardP.render();if(o.choice)choiceP.render();snapUI=true}
-function rerender(){PANELS.forEach(p=>{if(p.mesh.visible)p.render()});drawBoard();makeGhostLabel()}
+function rerender(){PANELS.forEach(p=>{if(p.mesh.visible)p.render()});drawBoard();makeGhostLabel();makeFieldTags()}
 
 /* ---------------- scoreboard ---------------- */
 function drawBoard(){const c=board.cv.getContext('2d'),W=1024,H=448;c.fillStyle='#10241b';c.fillRect(0,0,W,H);c.strokeStyle='#e6f24a';c.lineWidth=8;c.strokeRect(10,10,W-20,H-20);
@@ -682,9 +931,9 @@ function buildPlay(sc,choice,tDec){
  const h=sc.hit,F=h.f,at=pol(h.at[0],h.at[1]),out=at.clone().normalize();let tField,fieldPos,tLand=null,tCatch=null;
  if(h.k==='ground'){fieldPos=at.clone().addScaledVector(out,.35);tr[F].wait(.12).to(h.dur-.08,fieldPos);const gl=at.clone().setY(.42);ball.push({t0:0,t1:h.dur,f:groundF(CONTACT,gl,h.amp??.7)});tField=h.dur;
   if(h.bob){ball.push({t0:h.dur,t1:h.dur+h.bob,f:bobF(gl)});tField+=h.bob}pose(F,h.dur-.3,h.dur+.15,'catchLow')}
- else if(!h.drop){fieldPos=at.clone();tr[F].wait(.15).to(h.dur-.25,fieldPos);const gl=at.clone().addScaledVector(out,-.25).setY(h.k==='line'?1.5:2.05);ball.push({t0:0,t1:h.dur,f:arcF(CONTACT,gl,h.apex)});tField=tCatch=h.dur;pose(F,h.dur-.6,h.dur+.2,h.k==='line'?'catchMid':'catchHigh')}
+ else if(!h.drop){fieldPos=at.clone();tr[F].wait(.15).to(h.dur-.25,fieldPos);const gl=at.clone().addScaledVector(out,-.25).setY(h.k==='line'?1.5:2.05);ball.push({t0:0,t1:h.dur,f:arcF(CONTACT,gl,h.apex)});tField=tCatch=h.dur;pose(F,h.dur-.6,h.dur+.2,h.k==='line'?'catchMid':'catchHigh');ev.push({t:h.dur,fn:()=>spawnMark(true,gl)})}
  else{const land=at.clone().setY(.05),pick=pol(h.roll[0],h.roll[1]);ball.push({t0:0,t1:h.dur,f:arcF(CONTACT,land,h.apex)});ball.push({t0:h.dur,t1:h.dur+h.rdur,f:groundF(land,pick.clone().setY(.4),.45)});
-  fieldPos=pick.clone().addScaledVector(pick.clone().normalize(),.4);tr[F].wait(.15).to(h.dur+h.rdur-.05,fieldPos);tField=h.dur+h.rdur;tLand=h.dur;pose(F,tField-.3,tField+.15,'catchLow');ev.push({t:h.dur,fn:()=>sfx.thud()})}
+  fieldPos=pick.clone().addScaledVector(pick.clone().normalize(),.4);tr[F].wait(.15).to(h.dur+h.rdur-.05,fieldPos);tField=h.dur+h.rdur;tLand=h.dur;pose(F,tField-.3,tField+.15,'catchLow');ev.push({t:h.dur,fn:()=>{sfx.thud();spawnMark(false,land)}})}
  ev.push({t:tField,fn:()=>sfx.pop()});
  const thrTo=(choice&&sc.alt&&sc.alt[choice]!==undefined)?sc.alt[choice]:sc.thr;let thr=null;
  if(thrTo){const from=fieldPos.clone().setY(1.7);const tgt=BASE[thrTo].clone().addScaledVector(from.clone().sub(BASE[thrTo]).setY(0).normalize(),.45);const to=tgt.clone().setY(1.35);const dur=from.distanceTo(to)/THR_V;thr={R:recv(thrTo,F),base:thrTo,from,to,pos:tgt.setY(0),dur,t0:tField+.5};
@@ -713,18 +962,20 @@ const wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;retur
 function coachSig(t){if(!cur||!cur.sc.coach)return'none';let s='none';for(const [t0,v] of cur.sc.coach)if(t>=t0)s=v;return s}
 function gloveWorld(k,out){const a=actors[k];if(a.glove)return a.glove.getWorldPosition(out);return out.copy(a.g.position).setY(1.2)}
 function getBall(t,out){for(const s of play.ball)if(t>=s.t0&&t<s.t1){if(s.h)return gloveWorld(s.h,out);return out.copy(s.f((t-s.t0)/(s.t1-s.t0)))}const l=play.ball[play.ball.length-1];return l.h?gloveWorld(l.h,out):out.copy(l.f(1))}
-function animate(a,v,dt,t){a.phase+=v*dt*1.9;const s=Math.min(v/5.5,1),sw=Math.sin(a.phase)*.9*s;
+function animate(a,v,dt,t){a.phase+=v*dt*1.9;const s=Math.min(v/5.5,1),sw=Math.sin(a.phase)*.9*s;a.ovr=0;
  a.legL.rotation.x=sw;a.legR.rotation.x=-sw;a.armL.rotation.set(-sw*.9,0,.1);a.armR.rotation.set(sw*.9,0,-.1);
  const ps=play.poses[a.key];if(ps)for(const q of ps)if(t>=q.t0&&t<=q.t1){const u=(t-q.t0)/(q.t1-q.t0);
-  if(q.type==='catchHigh')a.armL.rotation.set(-Math.PI*.92,0,.15);else if(q.type==='catchMid')a.armL.rotation.set(-1.4,0,.2);else if(q.type==='catchLow'){a.armL.rotation.set(-.7,0,.25);a.legL.rotation.x=-.35;a.legR.rotation.x=.2}
-  else if(q.type==='throw')a.armR.rotation.set(2.6-3.9*u*u,0,-.2);else if(q.type==='pitch')a.armR.rotation.set(1.3-2.6*u,0,-.05)}
- if(a.key==='c3'){const sg=coachSig(t);if(sg==='go'){a.armL.rotation.set(-t*11%(Math.PI*2),0,.25);a.armR.rotation.set(0,0,-1.5)}else if(sg==='stop'){a.armL.rotation.set(0,0,2.85);a.armR.rotation.set(0,0,-2.85)}}}
+  if(q.type==='catchHigh'){a.armL.rotation.set(-Math.PI*.92,0,.15);a.ovr|=1}else if(q.type==='catchMid'){a.armL.rotation.set(-1.4,0,.2);a.ovr|=1}else if(q.type==='catchLow'){a.armL.rotation.set(-.7,0,.25);a.legL.rotation.x=-.35;a.legR.rotation.x=.2;a.ovr|=1}
+  else if(q.type==='throw'){a.armR.rotation.set(2.6-3.9*u*u,0,-.2);a.ovr|=2}else if(q.type==='pitch'){a.armR.rotation.set(1.3-2.6*u,0,-.05);a.ovr|=2}}
+ if(a.key==='c3'){const sg=coachSig(t);const nw=performance.now();if(sg==='go'){a.armL.rotation.set(-.35,0,nw*.0085%(Math.PI*2));a.armR.rotation.set(0,0,-.15);a.ovr|=3} /* 衝：單手大風車（正對跑者那一面轉），另一手放下 */
+  else if(sg==='stop'){const b=.22*Math.sin(nw*.014);a.armL.rotation.set(-.1,0,2.6+b);a.armR.rotation.set(-.1,0,-2.6-b);a.ovr|=3} /* 停：雙手高舉成 V，上下壓 */}}
 function updateWorld(t,dt){
  getBall(t,ballPos);
  for(const k in actors){const a=actors[k],tr=play.tr[k];
   if(!tr){a.g.visible=false;continue}
   a.g.visible=k==='ghost'?t>=play.tDec:true;if(!a.g.visible)continue;
   tr.at(t,tmpS);a.g.position.copy(tmpS.p);let yaw;
+  {const dd=Math.hypot(a.g.position.x-rig.position.x,a.g.position.z-rig.position.z);if(k==='ghost'?dd<4:dd<(state==='pitching'||state==='deciding'||state==='resolving'?.9:2.3))a.g.visible=false} /* 隊友／野手走到鏡頭位置時也藏起來，不會一張大臉擋在卡片後面 */ /* 黃色「你」貼著鏡頭時會擋住整個畫面，離遠一點才顯示 */
   if(tmpS.v>.3)yaw=Math.atan2(tmpS.dx,tmpS.dz);
   else{let tg;if(k==='bat'&&t<.35)tg=tmpV.set(10,0,BATPOS.z);else if(FPOS[k]&&k!=='C')tg=t<0?BASE.B0:ballPos;else if(k==='C')tg=t<0.2?tmpV.set(0,0,-20):ballPos;else if(k==='c3')tg=cur&&(cur.sc.round||cur.sc.startAt)?startPos(cur.sc):BASE.B0;else if(k==='ump')tg=tmpV.set(0,0,-20);else if(k[0]==='d')tg=BASE.B2;else tg=BASE.B0;
    yaw=Math.atan2(tg.x-a.g.position.x,tg.z-a.g.position.z)}
@@ -732,15 +983,18 @@ function updateWorld(t,dt){
   animate(a,tmpS.v,dt,t);
   if(k==='bat'){const sw=a.swing,sub=sw.children[0];a.bat.visible=t<.35;droppedBat.visible=t>=.35;
    if(t<-.22){sw.rotation.y=-1.9;sub.rotation.x=-.75}else if(t<.15){const u=(t+.22)/.37;sw.rotation.y=-1.9+4.4*u;sub.rotation.x=-.75*(1-u)}else{sw.rotation.y=2.5;sub.rotation.x=-.4}
-   if(t<.35){a.armL.rotation.set(-1.1,sw.rotation.y*.3,.3);a.armR.rotation.set(-1.1,sw.rotation.y*.3,-.3)}}}
- if(cur&&cur.sc.def&&actors[cur.sc.hit.f])actors[cur.sc.hit.f].g.visible=false;ballM.position.copy(ballPos);ballSh.position.set(ballPos.x,.045,ballPos.z);ballSh.visible=ballPos.y>.15;}
+   if(t<.35){a.armL.rotation.set(-1.1,sw.rotation.y*.3,.3);a.armR.rotation.set(-1.1,sw.rotation.y*.3,-.3);a.ovr|=3}}
+  if(a.rig)syncRig(a,t)}
+ if(cur&&cur.sc.def&&!cur.auto&&!cur.bc&&actors[cur.sc.hit.f])actors[cur.sc.hit.f].g.visible=false;ballM.position.copy(ballPos);{const cd=ballPos.distanceTo(camera.getWorldPosition(camW));glow.material.opacity=Math.min(1,Math.max(0,(cd-.8)/2));ballM.visible=cd>.45} /* 球貼近鏡頭（守備接球）時光暈淡掉，不會一片黃 */ballSh.position.set(ballPos.x,.045,ballPos.z);ballSh.visible=ballPos.y>.15;updTrail(t);updFieldTags();updDefYou();}
 function processEvents(a,b){if(!play)return;for(const e of play.ev)if(e.t>a&&e.t<=b)e.fn()}
 
 /* calls (SAFE/OUT signs) */
 const callSprites=[];
-function spawnCall(c){const m=CALL[c.ty];const s=labelSprite(lang==='zh'?m.zh:m.en,m.c,'#ffffff',512,170);s.position.copy(BASE[c.b]).setY(3.4);s.userData.age=0;s.scale.set(.01,.01,1);scene.add(s);callSprites.push(s);sfx.ump(c.ty)}
+function spawnCall(c){const m=CALL[c.ty];const s=labelSprite(lang==='zh'?m.zh:m.en,m.c,'#ffffff',512,170);s.position.copy(BASE[c.b]).setY(3.4);s.userData.age=0;if(cur&&cur.bc)s.userData.f=Math.max(1,Math.min(2.4,s.position.distanceTo(camera.getWorldPosition(camW))/22)); /* 轉播視角離得遠：判決牌放大 */s.scale.set(.01,.01,1);scene.add(s);callSprites.push(s);sfx.ump(c.ty)}
+/* 高飛／平飛球：接到或落地的那一刻，在球的位置跳一個字（遠處的外野也看得清楚：離越遠字越大） */
+function spawnMark(ok,p){if(!(pract()||state==='resolving'))return;const s=labelSprite(lang==='zh'?(ok?'接到！':'落地！'):(ok?'CAUGHT':'DROPS'),ok?'#1f8f4e':'#d9822b','#ffffff',384,130);s.position.copy(p).setY(p.y+2.2);s.userData.age=0;s.userData.f=Math.max(.5,Math.min(3,p.distanceTo(camera.getWorldPosition(camW))/24));s.userData.w=3.4;s.scale.set(.01,.01,1);scene.add(s);callSprites.push(s)}
 function clearCalls(){while(callSprites.length){const s=callSprites.pop();scene.remove(s);s.material.map.dispose();s.material.dispose()}}
-function updateCalls(dt){for(const s of callSprites){s.userData.age+=dt;const k=Math.min(1,s.userData.age/.25),e=1+.15*Math.sin(k*Math.PI);s.scale.set(4.2*k*e,1.4*k*e,1)}}
+function updateCalls(dt){for(const s of callSprites){s.userData.age+=dt;const k=Math.min(1,s.userData.age/.25),e=1+.15*Math.sin(k*Math.PI);const f=s.userData.f||1,w=s.userData.w||4.2;s.scale.set(w*k*e*f,w/3*k*e*f,1)}}
 
 /* ---------------- fade + rig ---------------- */
 const fadeM=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false}));fadeM.renderOrder=1000;camera.add(fadeM);
@@ -752,52 +1006,94 @@ function applyLook(){if(!vrMode)camera.rotation.set(look.pitch,look.yaw,0,'YXZ')
 function setRig(pos,target){rig.position.copy(pos);const d=target.clone().sub(pos);rig.rotation.y=Math.atan2(-d.x,-d.z);look.yaw=0;look.pitch=-.05;look.manual=false;applyLook();snapUI=true}
 /* 手機／電腦鏡頭追球：打擊後像真人轉頭看球。球在畫面中間附近不動，快出框才轉。
    球飛得越高，視野越廣（拉遠），同時看得到球和外野。
-   不追：VR（頭盔自己轉）、玩家拖曳過（仍會拉遠）、有三壘指導員手勢的情境（要練看指導員）、球就在自己手上時。 */
+   不追：VR（頭盔自己轉）、玩家拖曳過（仍會拉遠）、球就在自己手上時。
+   有三壘指導員手勢的情境（第 4 課）不追球、改追指導員：直式手機視角窄，不轉頭的話指導員根本不在畫面裡。 */
 const camW=new V3(),ballD=new V3();
 const baseFov=()=>camera.aspect<.85?74:66, ZOOM_MAX=26;
 function followBall(t,dt){
  if(vrMode){uiRoot.scale.set(1,1,1);return}
  let fovT=baseFov();
- if(cur&&!cur.sc.coach&&t>=0){
-  camera.getWorldPosition(camW);ballD.copy(ballPos).sub(camW);const flat=Math.hypot(ballD.x,ballD.z);
+ const coach=cur&&cur.sc.coach&&t>=(cur.sc.wild?3.25:Math.max(cur.sc.coach[0][0]-.7,cur.sc.blink||0))?actors.c3:null;if(coach)fovT-= /* 先看擊球（c5 要看到暴傳出界），指導員出手勢前 0.7 秒才轉過去 */camera.aspect<.85?16:8; /* 第 4 課拉近，指導員的手勢才看得清楚 */
+ if(cur&&(t>=0||coach)){
+  camera.getWorldPosition(camW);if(coach)ballD.copy(coach.g.position).setY(1.45).sub(camW);else ballD.copy(ballPos).sub(camW);const flat=Math.hypot(ballD.x,ballD.z);
   if(flat>=3){const elev=Math.atan2(ballD.y,flat);fovT+=ZOOM_MAX*Math.max(0,Math.min(1,(elev-.2)/.5));
    if(!look.manual){const halfV=camera.fov*DEG/2,halfH=Math.atan(Math.tan(halfV)*camera.aspect);
     const dy=wrapA(Math.atan2(-ballD.x,-ballD.z)-rig.rotation.y-look.yaw),dp=elev-look.pitch;
-    const mY=halfH*.6,mP=halfV*.72,k=Math.min(1,dt*6);
-    look.yaw+=(dy-Math.max(-mY,Math.min(mY,dy)))*k;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+(dp-Math.max(-mP,Math.min(mP,dp)))*k));applyLook()}}}
+    const mY=halfH*(coach?.3:.6),mP=halfV*.72,k=Math.min(1,dt*6);
+    const lo=choiceP.mesh.visible&&camera.aspect<.85?-halfV*.02:-mP; /* 直式：選項面板蓋住下方約四成，目標要留在面板上面 */
+    look.yaw+=(dy-Math.max(-mY,Math.min(mY,dy)))*k;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+(dp-Math.max(lo,Math.min(mP,dp)))*k));applyLook()}}}
  if(Math.abs(fovT-camera.fov)>.01){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix();
   const s=Math.tan(camera.fov*DEG/2)/Math.tan(baseFov()*DEG/2);uiRoot.scale.set(s,s,1)}}
 
 /* ---------------- flow ---------------- */
-function goMenu(){blink(()=>{lesson=null;cur=null;play=buildPlay(MENU_SC,null,Infinity);gt=prevGt=-3;clearCalls();setRig(MENU_POS,BASE.B2);state='menu';drawBoard();showUI({menu:true})})}
-function startLesson(i){const list=LESSONS[i].test?shuffle(SC.slice()).slice(0,10):SC.filter(s=>s.L===i);lesson={i,list,idx:-1,results:[]};state='rules';drawBoard();showUI({card:'rules'})}
+/* 手機返回鍵／返回手勢：離開選單時多記一筆瀏覽紀錄，課程中按返回＝回選單，不會直接關掉遊戲 */
+let histPushed=false,skipPop=false;
+function markHist(){if(histPushed)return;try{history.pushState({br:1},'');histPushed=true}catch(e){}}
+/* 測驗做到一半誤觸離開會整輪作廢：第一次只提醒，3 秒內再按一次才離開 */
+let exitArm=0;function tryExit(){if(state==='menu')return;const risky=lesson&&!pract()&&!lesson.drill&&lesson.results.length>0&&state!=='summary';
+ if(risky&&performance.now()-exitArm>3000){exitArm=performance.now();const b=$('#back');b.textContent=lang==='zh'?'確認離開？':'Leave?';toast(lang==='zh'?'測驗進行中，再按一次回選單':'Test in progress. Tap again to leave.');setTimeout(()=>{b.textContent=lang==='zh'?b.dataset.zh:'‹ Menu'},3000);return false}
+ exitArm=0;goMenu();return true}
+addEventListener('popstate',()=>{histPushed=false;if(skipPop){skipPop=false;return}if(tryExit()===false)markHist()});
+function goMenu(){tScale=1;slowUntil=0;bcCut=0;if(state==='pitching'||state==='deciding'||state==='resolving'){state='leaving';showUI({})} /* 黑幕中不再倒數、不會跳「太慢了」 */try{speechSynthesis.cancel()}catch(e){}if(histPushed){histPushed=false;skipPop=true;history.back()}blink(()=>{lesson=null;cur=null;play=buildPlay(MENU_SC,null,Infinity);gt=prevGt=-3;clearCalls();setRig(MENU_POS,BASE.B2);state='menu';drawBoard();showUI({menu:true})})}
+/* 每日暖身：5 題，錯過越多次的題目越容易被抽到（權重 1＋錯誤分數） */
+/* 選單「答對過 X/28 題 ›」：只練還沒答對過的題（練習模式，不算成績、不算暖身天數） */
+function startUnsolved(){const ids=shuffle(SC.filter(x=>!got[x.id]).map(x=>x.id));if(!ids.length)return goMenu();startLesson(5,ids);lesson.warm=true;lesson.unsolved=true;lesson.uFirst=true}
+function startWarm(){const pool=SC.slice(),pick=[];while(pick.length<5&&pool.length){const ws=pool.map(sc=>1+(miss[sc.id]||0)*1.5),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot,k=0;while(k<ws.length-1&&(r-=ws[k])>0)k++;pick.push(pool.splice(k,1)[0].id)}
+ startLesson(5,pick);lesson.warm=true;lesson.fresh=true}
+function startLesson(i,ids){if(ids){lesson={i,list:ids.map(id=>SC.find(s=>s.id===id)).filter(Boolean),idx:-1,results:[],drill:true};markHist();return nextPlay()} /* 錯題重練：跳過規則卡，不算成績、不發嫁禍卡 */
+ const list=LESSONS[i].test?shuffle(SC.slice()).slice(0,10):SC.filter(s=>s.L===i);lesson={i,list,idx:-1,results:[]};markHist();state='rules';drawBoard();showUI({card:'rules'})}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function nextPlay(){lesson.idx++;if(lesson.idx>=lesson.list.length)return finish();setupPlay(lesson.list[lesson.idx])}
-function setupPlay(sc,o={}){blink(()=>{cur={sc,auto:!!o.auto,choice:null,rt:null};play=buildPlay(sc,null,Infinity);clearCalls();setRig(sc.def?defCam(sc):BASE[sc.you].clone(),BASE.B0);drawBoard();choiceP.sel=null;
+function nextPlay(){if(fade.dir===1)return; /* 換球的黑幕中再點一次不會跳過一題 */lesson.idx++;if(lesson.idx>=lesson.list.length)return finish();setupPlay(lesson.list[lesson.idx])}
+function setupPlay(sc,o={}){blink(()=>{tScale=1;slowUntil=0;cur={sc,auto:!!o.auto,choice:null,rt:null,fromSum:!!o.fromSum,ci:o.ci};play=buildPlay(sc,null,Infinity);clearCalls();setRig(sc.def?defCam(sc):BASE[sc.you].clone(),BASE.B0);
+ /* 看正確示範：手機/電腦改用本壘後上方的轉播視角，傳球、封殺、跑者一次看完（第 4 課看指導員維持第一人稱；VR 不動） */
+ const bc=o.auto&&!vrMode&&!sc.coach;cur.bc=bc;bcCut=0;if(bc)bcCam(); /* 直式畫面較窄：鏡頭拉遠拉高，一、三壘都在畫面內 */
+ ghostSize(); /* 轉播視角離 30 公尺，「你」標籤放大 */drawBoard();choiceP.sel=null;
  if(cur.auto){state='pitching';gt=prevGt=-2.6;showUI({})}else{gt=prevGt=-3;state='sit';showUI({card:'sit'})}})}
-function startPitch(){state='pitching';gt=prevGt=-2.6;showUI({})}
-function choose(opt,auto=false){if(state!=='deciding'&&!auto)return;cur.choice=opt;cur.rt=auto?null:decT;play=buildPlay(cur.sc,opt,gt);tScale=1;state='resolving';
- if(!cur.auto&&lesson&&!lesson.results.some(r=>r.id===cur.sc.id))lesson.results.push({id:cur.sc.id,ok:opt===cur.sc.ans,rt:cur.rt});
- if(opt!=='none'){choiceP.sel=opt;choiceP.hover=null;showUI({choice:true});timerBar.visible=false;sfx.click()}else showUI({});choiceHideAt=performance.now()+(auto?1800:900);drawBoard()}
-function finish(){state='summary';const r=lesson.results,n=r.length,ok=r.filter(x=>x.ok).length,rts=r.filter(x=>x.ok&&x.rt!=null).map(x=>x.rt);lesson.sum={n,ok,avg:rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:null};
- if(LESSONS[lesson.i].real&&n>0&&ok===n){cards++;lesson.sum.cardAt=new Date().toLocaleString(lang==='zh'?'zh-TW':'en-US',{hour12:false})}
- const b=best[lesson.i];if(!b||ok/n>b.ok/b.n)best[lesson.i]={ok,n};save();showUI({card:'summary'});sfx.good()}
+/* 練習模式（第 1–5 課與每日暖身）：有軌跡、標籤、語音，時間寬鬆 */
+function bcCam(){const pt=camera.aspect<.85;setRig(pt?new V3(0,18,32):new V3(0,8.5,15),new V3(0,0,pt?-12:-14));look.pitch=pt?-.29:-.33;applyLook()}
+let bcCut=0;
+function pract(){return !!lesson&&(!LESSONS[lesson.i].test||!!lesson.warm)}
+function startPitch(){tScale=1;slowUntil=0;state='pitching';gt=prevGt=-2.6;showUI({});
+ /* 練習課開球前，像隊友在休息區喊出局數（測驗不喊；靜音、沒有對應語音時不喊） */
+ if(pract()&&!cur.auto)say(lang==='zh'?['無人出局','一出局','兩出局'][cur.sc.outs]:['No outs','One out','Two outs'][cur.sc.outs]);
+ if(!days.length&&!vrMode&&!cur.auto&&lesson&&lesson.idx===0&&!look.manual)toast(lang==='zh'?'↔ 手指左右拖曳，可以轉頭看其他壘':'↔ Drag to look around the field')} /* 第一次玩的第一球：告訴他可以轉頭 */
+function say(t){try{const ss=window.speechSynthesis;if(muted||!ss||vrMode)return;const L=lang==='zh'?/^zh[-_](TW|HK|Hant)/i:/^en/i,v=ss.getVoices().find(v=>L.test(v.lang))||(lang==='zh'?ss.getVoices().find(v=>/^zh/i.test(v.lang)):null);if(!v)return;
+ ss.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=1.1;u.volume=.9;ss.speak(u)}catch(e){}}
+try{speechSynthesis.getVoices()}catch(e){} /* 先叫一次，語音清單才會開始載入 */
+function buzz(ms){try{if(!muted&&navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate(ms)}catch(e){}} /* 手機震動回饋（靜音時也不震） */
+function choose(opt,auto=false){if(!auto&&(state!=='deciding'||(!popped&&opt!=='none')))return;if(!auto)buzz(15);cur.choice=opt;cur.rt=auto?null:decT;play=buildPlay(cur.sc,opt,gt);if(opt==='none')play.tEnd=Math.min(play.tEnd,gt+1.6);tScale=auto?.25:1;slowUntil=auto?performance.now()+1300:0;state='resolving';bcCut=!auto&&!vrMode&&cur.sc.def&&opt!=='none'&&play.thr?play.thr.t0-.4:0; /* 提早切：黑幕結束時球剛要出手，短傳也看得到 */ /* 守備：球出手那一刻切到轉播視角，看得到傳球結果和其他跑者 */ /* 示範：判斷那一刻放慢 1.3 秒，正確選項亮著 */
+ if(!cur.auto&&lesson&&!lesson.results.some(r=>r.id===cur.sc.id)){lesson.results.push({id:cur.sc.id,ok:opt===cur.sc.ans,rt:cur.rt,choice:opt});const id=cur.sc.id;miss[id]=opt===cur.sc.ans?Math.max(0,(miss[id]||0)-1):(miss[id]||0)+2;if(!miss[id])delete miss[id];
+  if(opt===cur.sc.ans){const nw=!got[id];got[id]=1;if(nw&&SC.every(x=>got[x.id]))lesson.allSolved=true} /* 這一球補上最後一題：總結發一個「全部答對過」章 */const today=new Date().toLocaleDateString('sv');if(days[days.length-1]!==today){days.push(today);if(days.length>365)days.shift()}save()}
+ if(opt!=='none'&&auto&&!vrMode&&!cur.sc.coach){showUI({});hudEl.classList.remove('pulse');void hudEl.offsetWidth;hudEl.classList.add('pulse');sfx.cue()} /* 轉播視角：不跳大面板蓋住本壘，正確答案寫在上方小條 */
+ else if(opt!=='none'){choiceP.sel=opt;choiceP.hover=null;showUI({choice:true});timerTrack.visible=timerBar.visible=false;sfx.click()}else showUI({});choiceHideAt=performance.now()+(auto?1800:900);drawBoard()}
+function finish(){if(lesson.sum){state='summary';showUI({card:'summary'});return}state='summary';if(lesson.warm&&lesson.fresh){const t=new Date().toLocaleDateString('sv');if(!wdays.includes(t)){wdays.push(t);if(wdays.length>60)wdays.shift()}}const r=lesson.results,n=r.length,ok=r.filter(x=>x.ok).length,rts=r.filter(x=>x.ok&&x.rt!=null).map(x=>x.rt);lesson.sum={n,ok,avg:rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:null};
+ if(!lesson.drill&&LESSONS[lesson.i].real&&n>0&&ok===n){cards++;lesson.sum.cardAt=new Date().toLocaleString(lang==='zh'?'zh-TW':'en-US',{hour12:false});lastCard={cardAt:lesson.sum.cardAt,avg:lesson.sum.avg}}
+ const b=best[lesson.i];if(!lesson.drill&&b&&ok/n>b.ok/b.n)lesson.sum.pb=`${b.ok}/${b.n}`;if(!lesson.drill&&(!b||ok/n>b.ok/b.n))best[lesson.i]={ok,n};save();showUI({card:'summary'});sfx.good()}
 function act(id){sfx.init();
  if(/^L\d$/.test(id))return startLesson(+id[1]);
  if(/^o\d$/.test(id)){if(state==='deciding'){const o=cur.sc.opts[+id[1]];if(o)choose(o)}return}
- switch(id){case'check':state='check';showUI({card:'check'});break;case'lang':setLang(lang==='zh'?'en':'zh');break;
+ if(/^rx\d$/.test(id))return startLesson(+id[2]);
+ if(id==='mycard')return shareBlame(lastCard||{});
+ if(id==='brag')return shareScore();
+ if(id==='unsolved')return startUnsolved();
+ if(id==='pv'||id==='nv'){const n=cur.ci+(id==='pv'?-1:1);if(lesson&&lesson.results[n])act('chip'+n);return}
+ if(/^chip\d+$/.test(id)){const r=lesson&&lesson.results[+id.slice(4)];if(!r)return;cur={sc:SC.find(x=>x.id===r.id),auto:false,choice:r.choice,rt:r.rt,fromSum:true,ci:+id.slice(4)};state='result';showUI({card:'result'});return}
+ if(id==='sum'){state='summary';showUI({card:'summary'});return}
+ switch(id){case'check':markHist();state='check';showUI({card:'check'});break;case'lang':setLang(lang==='zh'?'en':'zh');break;
   case'menu':goMenu();break;case'start':nextPlay();break;case'play':startPitch();break;
-  case'next':nextPlay();break;case'watch':setupPlay(cur.sc,{auto:true});break;case'retry':startLesson(lesson.i);break;case'nextL':startLesson(Math.min(LESSONS.length-1,lesson.i+1));break}}
-function primary(){if(state==='sit')act('play');else if(state==='result')act('next');else if(state==='rules')act('start');else if(state==='summary')act(lesson.i<LESSONS.length-1?'nextL':'menu');else if(state==='check')act('menu');else if(state==='resolving'&&play)gt=Math.max(gt,play.tEnd)}
+  case'next':nextPlay();break;case'watch':setupPlay(cur.sc,{auto:true,fromSum:cur.fromSum,ci:cur.ci});break;case'retry':lesson.unsolved?startUnsolved():lesson.warm?startWarm():startLesson(lesson.i);break;case'warm':startWarm();break;case'share':shareBlame();break;case'drill':{const w=lesson.warm,u=lesson.unsolved;startLesson(lesson.i,lesson.results.filter(r=>!r.ok).map(r=>r.id));lesson.warm=w;lesson.unsolved=u;break}case'nextL':startLesson(Math.min(LESSONS.length-1,lesson.i+1));break}}
+function primary(){if(state==='sit')act('play');else if(state==='result')act(cur.fromSum?'sum':!cur.auto&&cur.choice!==cur.sc.ans?'watch':'next');else if(state==='rules')act('start');else if(state==='summary')act(lesson.i<LESSONS.length-1&&!lesson.warm?'nextL':'menu');else if(state==='check')act('menu');else if(state==='resolving'&&play)gt=Math.max(gt,play.tEnd)}
 function setLang(l){lang=l;save();applyLangHTML();rerender();loadFonts()}
 
 /* ---------------- sound ---------------- */
+let muted=localStorage.getItem('brIQ.mute')==='1';
 const sfx={c:null,
- init(){if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});return}try{const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createGain();this.m.gain.value=.7;this.m.connect(c.destination);
+ init(){if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});return}try{const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createGain();this.m.gain.value=muted?0:.7;this.m.connect(c.destination);
   const b=this.buf=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=c.createGain();g.gain.value=.05;s.connect(f).connect(g).connect(this.m);s.start()}catch(e){this.c=null}},
  n(freq,q,dur,gain,type='bandpass'){const c=this.c;if(!c)return;const s=c.createBufferSource();s.buffer=this.buf;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=c.createGain();const t=c.currentTime;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(this.m);s.start(t,Math.random()*.5);s.stop(t+dur+.05)},
  o(freq,dur,gain,type='sine',dl=0){const c=this.c;if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+dl;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(this.m);o.start(t);o.stop(t+dur+.05)},
+ cue(){this.o(660,.12,.16,'triangle');this.o(990,.16,.16,'triangle',.11)}, /* 「換你決定了」提示音 */
  ping(){this.n(2600,1.2,.1,1.1);this.o(1850,.3,.22);this.o(3100,.14,.07,'triangle')},
  pop(){this.n(700,.9,.08,.9,'lowpass')},thud(){this.n(180,1,.14,.7,'lowpass')},click(){this.o(1300,.05,.08,'square')},
  good(){this.o(660,.2,.18,'triangle');this.o(880,.35,.18,'triangle',.12)},bad(){this.o(185,.4,.13,'sawtooth');this.o(175,.4,.1,'square',.05)},
@@ -809,12 +1105,15 @@ function pick(r){const ms=PANELS.filter(p=>p.mesh.visible).map(p=>p.mesh);if(!ms
 function setHover(list){for(const p of PANELS){const f=list.find(x=>x&&x.p===p&&x.b);const id=f?f.b.id:null;if(p.hover!==id){p.hover=id;if(p.mesh.visible)p.render()}}}
 const cvs=renderer.domElement;let drag=null;const ndc=new THREE.Vector2();
 function rayFromEvent(e){const r=cvs.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);return ray}
-cvs.addEventListener('pointerdown',e=>{sfx.init();drag={x:e.clientX,y:e.clientY,yaw:look.yaw,pitch:look.pitch,moved:false};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
-cvs.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){look.manual=true;look.yaw=drag.yaw+dx*.0045;look.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy*.0045));applyLook()}}
+cvs.addEventListener('pointerdown',e=>{sfx.init();
+ /* 做決定時按下去就算數：手指稍微滑動也不會被當成拖曳視角（1.8 秒測驗很要命） */
+ if(state==='deciding'){const h=pick(rayFromEvent(e));if(h&&h.b&&/^o\d$/.test(h.b.id)){act(h.b.id);drag=null;return}}
+ drag={x:e.clientX,y:e.clientY,yaw:look.yaw,pitch:look.pitch,moved:false};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?6:16))drag.moved=true;if(drag.moved){look.manual=true;look.yaw=drag.yaw+dx*.0045;look.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy*.0045));applyLook()}}
  if(e.pointerType==='mouse'&&!drag?.moved){mouseHover=pick(rayFromEvent(e));setHover([mouseHover]);cvs.style.cursor=mouseHover&&mouseHover.b?'pointer':'grab'}});
-cvs.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const h=pick(rayFromEvent(e));if(h&&h.b)act(h.b.id)}drag=null});
+cvs.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const h=pick(rayFromEvent(e));if(h&&h.b)act(h.b.id);else if(state==='resolving'&&performance.now()>choiceHideAt)primary()}drag=null}); /* 結果動畫播放中點畫面＝跳過 */
 cvs.addEventListener('pointercancel',()=>{drag=null});
-addEventListener('keydown',e=>{if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;sfx.init();const k=e.key;
+addEventListener('keydown',e=>{if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}if(!$('#namebox').hidden){if(e.key==='Escape')$('#nmx').click();return}if(!$('#sharebox').hidden){if(e.key==='Escape')$('#shx').click();return}if(!$('#shot').hidden){if(e.key==='Escape')$('#shot button').click();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;sfx.init();const k=e.key;
  if(state==='deciding'&&/^[1-4]$/.test(k)){const o=cur.sc.opts[+k-1];if(o)choose(o);return}
  if(state==='menu'&&/^[1-9]$/.test(k)&&+k<=LESSONS.length){startLesson(+k-1);return}
  if(k==='Enter'||k===' '){e.preventDefault();primary()}else if(k==='Escape'&&state!=='menu')goMenu();else if((k==='r'||k==='R')&&state==='result')act('watch');
@@ -843,7 +1142,9 @@ function layout2D(){const port=camera.aspect<.85;
  if(port){menuP.setSize(.7,1.36);cardP.setSize(.7,1.08);choiceP.setSize(.8,.44)}else{menuP.setSize(1.2,1.16);cardP.setSize(1.2,.9);choiceP.setSize(1.2,.38)}placeTimer();
  const Dz=1.3,hh=Dz*Math.tan(camera.fov*DEG/2),hw=hh*camera.aspect;
  for(const p of [menuP,cardP]){const s=Math.min(2*hw*.94/p.w,2*hh*(port?.8:.8)/p.h);p.mesh.scale.setScalar(s);p.mesh.position.set(0,-hh*.07,-Dz);p.mesh.rotation.set(0,0,0)}
- const s=Math.min(2*hw*.96/choiceP.w,2*hh*(port?.3:.34)/choiceP.h);choiceP.mesh.scale.setScalar(s);choiceP.mesh.position.set(0,-hh+choiceP.h*s/2+hh*.04,-Dz);choiceP.mesh.rotation.set(0,0,0)}
+ const s=Math.min(2*hw*.96/choiceP.w,2*hh*(port?.3:.34)/choiceP.h);choiceP.mesh.scale.setScalar(s);choiceP.mesh.position.set(0,-hh+choiceP.h*s/2+hh*(port?.065:.04)+safeB()*2*hh/innerHeight,-Dz);choiceP.mesh.rotation.set(0,0,0)}
+/* iPhone 底部橫條（LINE 內建瀏覽器也有）：量 env(safe-area-inset-bottom)，選項面板往上讓開 */
+let sbEl=null;function safeB(){if(!sbEl){sbEl=document.createElement('div');sbEl.style.cssText='position:fixed;bottom:0;height:0;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(sbEl)}return parseFloat(getComputedStyle(sbEl).paddingBottom)||0}
 function layoutVR(){menuP.setSize(1.2,1.16);cardP.setSize(1.2,.9);choiceP.setSize(1.2,.38);placeTimer();
  for(const p of [menuP,cardP]){p.mesh.scale.setScalar(1);p.mesh.position.set(0,-.1,-1.35);p.mesh.rotation.set(0,0,0)}choiceP.mesh.scale.setScalar(1);choiceP.mesh.position.set(0,-.5,-1.0);choiceP.mesh.rotation.set(-.45,0,0)}
 function onResize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=baseFov();camera.updateProjectionMatrix();uiRoot.scale.set(1,1,1);if(!vrMode)layout2D()}
@@ -857,40 +1158,72 @@ renderer.xr.addEventListener('sessionend',()=>{vrMode=false;rig.remove(uiRoot);c
 /* ---------------- HTML chrome ---------------- */
 function applyLangHTML(){document.documentElement.lang=lang==='zh'?'zh-Hant':'en';for(const el of document.querySelectorAll('[data-zh]')){if(el.dataset.en==null)el.dataset.en=el.textContent;el.textContent=lang==='zh'?el.dataset.zh:el.dataset.en}$('#lang').textContent=tx(S.langBtn);updateVRBtn()}
 let xrOK=false;
-function updateVRBtn(){const b=$('#vr');b.textContent=xrOK?tx(S.vrEnter):tx(S.vrNo);b.classList.toggle('off',!xrOK)}
+function updateVRBtn(){document.body.classList.toggle('noxr',!xrOK);const b=$('#vr');b.textContent=xrOK?tx(S.vrEnter):tx(S.vrNo);b.classList.toggle('off',!xrOK)}
 async function initVR(){try{xrOK=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr'))}catch(e){xrOK=false}updateVRBtn()}
 async function enterVR(){if(!xrOK){openSheet();return}sfx.init();try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});await renderer.xr.setSession(s)}catch(e){xrOK=false;updateVRBtn();openSheet()}}
 function openSheet(){$('#sheet').hidden=false;$('#close').focus()}
 function closeSheet(){$('#sheet').hidden=true;cvs.focus()}
-$('#vr').addEventListener('click',enterVR);$('#help').addEventListener('click',openSheet);$('#close').addEventListener('click',closeSheet);
+$('#vr').addEventListener('click',enterVR);$('#back').addEventListener('click',e=>{sfx.init();e.currentTarget.blur();tryExit()});
+/* 靜音鈕（記住設定）；切到別的 App 時暫停聲音 */
+const hudEl=document.createElement('div');hudEl.id='hud';document.body.appendChild(hudEl);let hudKey='';
+const skipEl=document.createElement('div');skipEl.id='skip';skipEl.dataset.zh='點畫面跳過';skipEl.textContent='Tap to skip';document.body.appendChild(skipEl);
+const muteLbl=()=>{$('#mute').textContent=muted?'🔇':'🔊'};muteLbl();
+$('#mute').addEventListener('click',e=>{e.currentTarget.blur();muted=!muted;try{localStorage.setItem('brIQ.mute',muted?'1':'0')}catch(_){}sfx.init();if(sfx.m)sfx.m.gain.value=muted?0:.7;muteLbl()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{speechSynthesis.cancel()}catch(e){}if(!sfx.c)return;if(document.hidden)sfx.c.suspend().catch(()=>{});else sfx.c.resume().catch(()=>{})});$('#help').addEventListener('click',openSheet);$('#shot button').addEventListener('click',()=>{const o=$('#shot'),i=o.querySelector('img');o.hidden=true;i.removeAttribute('src')});$('#close').addEventListener('click',closeSheet);
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('#lang').addEventListener('click',e=>{sfx.init();setLang(lang==='zh'?'en':'zh');e.currentTarget.blur()});
 cvs.tabIndex=0;cvs.setAttribute('aria-label','3D softball field');
-function allZh(){const out=[];const walk=o=>{if(!o)return;if(typeof o==='string')return;if(Array.isArray(o))return o.forEach(walk);if(typeof o==='object'){if(typeof o.zh==='string')out.push(o.zh);for(const k in o)if(k!=='zh')walk(o[k])}};walk([S,OPT,CALL,BN,POSN,DEFQ,LESSONS,CHECK,SC]);return out.join('')+'第球答對秒你選正確判斷時間內沒有決定課無人出局一兩你是壘上無人有跑者、：'}
 let fontsDone=false;
-function loadFonts(){if(!document.fonts)return;const zh=allZh();Promise.all(['700 40px "Barlow Condensed"','600 40px "Barlow Condensed"','400 30px Barlow','600 30px Barlow'].map(f=>document.fonts.load(f,'Ab1')).concat(lang==='zh'?['700 40px "Noto Sans TC"','500 30px "Noto Sans TC"'].map(f=>document.fonts.load(f,zh)):[])).then(()=>{fontsDone=true;rerender()}).catch(()=>{})}
+function loadFonts(){if(!document.fonts)return;Promise.all(['700 40px "Barlow Condensed"','600 40px "Barlow Condensed"','400 30px Barlow','600 30px Barlow'].map(f=>document.fonts.load(f,'Ab1'))).then(()=>{fontsDone=true;rerender()}).catch(()=>{})}
 
 /* ---------------- loop ---------------- */
 const clock=new THREE.Clock();let dbgSpeed=1;
 let frameErr=0;
-function frame(){try{step()}catch(e){if(frameErr++<3)console.error(e)}renderer.render(scene,camera)}
+/* 省電＋自動畫質：
+   1) 靜態卡片（選單、情境、結果…）蓋住畫面時，非 VR 只畫一半的幀（約 30fps），手機比較不燙。
+   2) 比賽進行中每 90 幀量一次平均幀時間，太慢（>24ms）就降一級：先降解析度，再降陰影。 */
+const CALM=new Set(['menu','rules','sit','result','summary','check']);let calmTick=0;
+const Q={tier:0,n:0,sum:0,last:0};
+function qualityStep(){Q.tier++;if(Q.tier===1)renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ else if(Q.tier===2){renderer.setPixelRatio(1);sun.shadow.mapSize.set(512,512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
+function frame(time){const xr=renderer.xr.isPresenting;
+ if(!xr&&(state==='pitching'||state==='deciding'||state==='resolving')){const ft=time-Q.last;if(Q.last&&ft<100){Q.sum+=ft;if(++Q.n>=90){if(Q.sum/Q.n>24&&Q.tier<2)qualityStep();Q.n=Q.sum=0}}}
+ Q.last=time;
+ if(!xr&&fade.dir===0&&CALM.has(state)&&(calmTick++&1)){clock.getDelta();return} /* 淡入淡出時維持全速；跳過的幀把時間吃掉，避免下一幀 dt 暴衝 */
+ try{step()}catch(e){if(frameErr++<3)console.error(e)}renderer.render(scene,camera)}
 function step(){const dt=Math.min(clock.getDelta(),.05);
  if(state==='pitching'||state==='deciding'||state==='resolving')gt+=dt*tScale*dbgSpeed;
  updateWorld(gt,dt);followBall(gt,dt);processEvents(prevGt,gt);prevGt=gt;
- if(state==='pitching'&&gt>=play.tDecide){if(cur.auto)choose(cur.sc.ans,true);else{state='deciding';tScale=lesson&&LESSONS[lesson.i].real?1:.15;decT=0;choiceP.sel=null;showUI({choice:true})}}
- if(state==='deciding'){decT+=dt;const lim=(lesson&&LESSONS[lesson.i].lim)||6;timerBar.scale.x=Math.max(.0001,(choiceP.w-.08)*(1-decT/lim));timerBar.material.color.set(decT/lim>.7?'#ff6b5b':ACC);if(decT>=lim)choose('none')}
- if(state==='resolving'){if(choiceP.mesh.visible&&performance.now()>choiceHideAt)choiceP.mesh.visible=false;for(const c of play.calls)if(!c.shown&&gt>=c.t){c.shown=true;spawnCall(c)}
-  if(gt>=play.tEnd){state='result';showUI({card:'result'});if(!cur.auto)(cur.choice===cur.sc.ans?sfx.good():sfx.bad())}}
+ if(state==='pitching'&&gt>=play.tDecide){if(cur.auto)choose(cur.sc.ans,true);else{state='deciding';tGoal=lesson&&LESSONS[lesson.i].real?1:.15;decT=0;choiceP.sel=null;
+   /* 平飛球這種擊出 0.1 秒內就要判斷的，按鈕晚 0.16 秒才出來：先看到球離棒，再看選項（倒數也從按鈕出現才開始） */
+   popAt=performance.now()+(play.tDecide<.15?160:0);popped=false}}
+ if(state==='deciding'&&!popped&&performance.now()>=popAt){popped=true;showUI({choice:true});sfx.cue();buzz(30);flashAt=performance.now();tickN=0;urg=0}
+ {const fa=(performance.now()-flashAt)/450,late=state==='deciding'&&popped&&urg>.65&&!(cur&&cur.auto); /* 倒數剩三分之一：外框紅光一閃一閃（靜音的 iPhone 也看得到） */
+  flashM.material.color.set(late&&fa>=1?'#ff4b3b':'#ffffff');flashM.material.opacity=state==='deciding'&&fa<1?1-fa*fa:late?.5+.4*Math.sin(performance.now()*.03):0}
+ if(state==='deciding')tScale+=(tGoal-tScale)*Math.min(1,dt*14);
+ if(slowUntil&&state==='resolving'&&performance.now()>slowUntil){tScale+=(1-tScale)*Math.min(1,dt*6);if(tScale>.97){tScale=1;slowUntil=0}} /* 慢動作用 0.2 秒滑進去，不是一下煞住 */
+ if(state==='deciding'&&popped){decT+=dt;const lim=(lesson&&!lesson.warm&&LESSONS[lesson.i].lim)||6;urg=decT/lim;timerBar.scale.x=Math.max(.0001,(choiceP.w-.25)*(1-decT/lim));timerBar.material.color.set(decT/lim>.65?'#ff4b3b':ACC);
+  const tq=decT/lim>.85?2:decT/lim>.65?1:0;if(tq>tickN){tickN=tq;sfx.o(1500,.05,.1,'square')} /* 倒數剩三分之一、剩一點點：各「滴」一聲 */
+  if(decT>=lim)choose('none')}
+ {const on=!vrMode&&!!cur&&(state==='pitching'||state==='deciding'||state==='resolving'); /* 打擊中也看得到：幾出局、你在哪 */
+  if(on){const k=lang+cur.sc.id+(cur.auto?'a':'');if(k!==hudKey){hudKey=k;const o=cur.sc.outs;hudEl.innerHTML=(cur.auto?`${lang==='zh'?'示範':'Demo'} <em>${tx(OPT[cur.sc.ans].l)}</em><i>・</i>`:'')+hudHTML(cur.sc,cur.auto);hudEl.classList.remove('pulse');void hudEl.offsetWidth;hudEl.classList.add('pulse')}}hudEl.classList.toggle('on',on)}
+ skipEl.classList.toggle('on',state==='resolving'&&!vrMode&&performance.now()>choiceHideAt+400&&play&&play.tEnd-gt>1.2); /* 結果動畫還很長時提示可跳過 */
+ if(state==='resolving'){if(bcCut&&gt>=bcCut){bcCut=0;blink(()=>{if(state!=='resolving'&&state!=='result')return;bcCam();cur.bc=true;ghostSize();choiceP.mesh.visible=false})}if(choiceP.mesh.visible&&performance.now()>choiceHideAt)choiceP.mesh.visible=false;for(const c of play.calls)if(!c.shown&&gt>=c.t){c.shown=true;spawnCall(c)}
+  if(gt>=play.tEnd){state='result';if(!cur.auto)(cur.choice===cur.sc.ans?sfx.good():sfx.bad());
+   else if(cur.fromSum&&lesson&&lesson.results[cur.ci]){const r=lesson.results[cur.ci];cur.auto=false;cur.choice=r.choice;cur.rt=r.rt} /* 從總結看完示範：卡片回到你當時的答案，對照得出差在哪 */
+   showUI({card:'result'})}}
  updateCalls(dt);updateFade(dt);followUI(dt);if(vrMode)updateXRInput()}
 
 /* ---------------- boot ---------------- */
 const store={get(){try{return JSON.parse(localStorage.getItem('brIQ.v2'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('brIQ.v2',JSON.stringify(v))}catch(e){}}};
-function save(){store.set({lang,best,cards})}
+function save(){store.set({lang,best,cards,miss,holder,days,got,wdays,lastCard})}
+/* 暖身連續天數：今天或昨天做過才算連著 */
+function warmStreak(){const d=new Date();const ds=k=>{const x=new Date(d);x.setDate(d.getDate()-k);return x.toLocaleDateString('sv')};let k=wdays.includes(ds(0))?0:1,n=0;while(wdays.includes(ds(k+n)))n++;return n}
 window.claude?.hot?.snapshot?.(()=>({lang,best,cards}));
-function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;lang=d.lang||s.lang||'zh';
- applyLangHTML();onResize();play=buildPlay(MENU_SC,null,Infinity);setRig(MENU_POS,BASE.B2);drawBoard();makeGhostLabel();state='menu';showUI({menu:true});
- renderer.setAnimationLoop(frame);$('#load').hidden=true;initVR();loadFonts();
- window.__br={speed:k=>{dbgSpeed=k},state:()=>state,cur:()=>cur&&cur.sc.id,act,primary,choose:o=>choose(o),audit(){const rows=[];for(const sc of SC)for(const o of sc.opts){const tD=sc.dec+.25;const P=buildPlay(sc,o,tD);rows.push({id:sc.id,o,ans:sc.ans===o,calls:P.calls.map(c=>c.b+':'+c.ty+'@'+c.t.toFixed(2)).join(' '),ghost:Object.entries(P.gArr).map(([b,t])=>b+'@'+t.toFixed(2)).join(' '),thr:P.thr?P.thr.base+'@'+(P.thr.t0+P.thr.dur).toFixed(2):'-',end:P.tEnd.toFixed(1)})}return rows}};
+function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;miss=s.miss||{};holder=s.holder||'';days=s.days||[];got=s.got||{};wdays=s.wdays||[];lastCard=s.lastCard||null;lang=d.lang||s.lang||'zh';
+ applyLangHTML();onResize();play=buildPlay(MENU_SC,null,Infinity);setRig(MENU_POS,BASE.B2);drawBoard();makeGhostLabel();makeFieldTags();state='menu';showUI({menu:true});
+ renderer.setAnimationLoop(frame);$('#load').hidden=true;window.__booted=true;initVR();loadFonts();loadRig();
+ window.__br={speed:k=>{dbgSpeed=k},cam:(p,t)=>setRig(new V3(...p),new V3(...t)),rig:()=>RIG.ok,qdown:()=>{qualityStep();return Q.tier},info:()=>({tier:Q.tier,frame:renderer.info.render.frame,calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),state:()=>state,cur:()=>cur&&cur.sc.id,act,primary,choose:o=>choose(o),audit(){const rows=[];for(const sc of SC)for(const o of sc.opts){const tD=sc.dec+.25;const P=buildPlay(sc,o,tD);rows.push({id:sc.id,o,ans:sc.ans===o,calls:P.calls.map(c=>c.b+':'+c.ty+'@'+c.t.toFixed(2)).join(' '),ghost:Object.entries(P.gArr).map(([b,t])=>b+'@'+t.toFixed(2)).join(' '),thr:P.thr?P.thr.base+'@'+(P.thr.t0+P.thr.dur).toFixed(2):'-',end:P.tEnd.toFixed(1)})}return rows}};
 }
 try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})}catch(e){const l=$('#load');l.hidden=false;l.textContent='Could not start: '+e.message;console.error(e)}
 }
