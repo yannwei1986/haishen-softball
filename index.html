@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Baserunning IQ</title>
+<title>跑壘判斷力｜中山海神隊</title>
+<meta name="description" content="中山海神隊慢速壘球跑壘與守備觀念訓練：看懂局勢，做對決定。手機、電腦、VR 都能玩。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="跑壘判斷力｜中山海神隊">
+<meta property="og:description" content="7 堂跑壘與守備短課，實戰速度測驗十題全對拿嫁禍卡。手機、電腦、VR 都能玩。">
+<link rel="modulepreload" href="vendor/three-0.160.0/three.module.min.js">
 <meta name="claude:search" content="A softball baserunning decision trainer in 3D and WebXR virtual reality. You stand on a base as the runner, watch the pitch and the hit, and choose run, hold, tag up, halfway or freeze before time runs out, then see the outcome and the rule behind it. Seven lessons cover force plays, fly balls, two-out running, reading the third-base coach, where to throw on defense and a game-speed test, in English or Traditional Chinese. Works with a mouse or touch, or with Meta Quest controllers in VR.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +92,7 @@ window.addEventListener('error',e=>{const l=document.getElementById('load');if(l
   </div>
 </div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from './vendor/three-0.160.0/three.module.min.js';
 {
 const $=s=>document.querySelector(s);
 const V3=THREE.Vector3, DEG=Math.PI/180;
@@ -865,7 +870,7 @@ function step(){const dt=Math.min(clock.getDelta(),.05);
 const store={get(){try{return JSON.parse(localStorage.getItem('brIQ.v2'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('brIQ.v2',JSON.stringify(v))}catch(e){}}};
 function save(){store.set({lang,best,cards})}
 window.claude?.hot?.snapshot?.(()=>({lang,best,cards}));
-function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;lang=d.lang||s.lang||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en');
+function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;lang=d.lang||s.lang||'zh';
  applyLangHTML();onResize();play=buildPlay(MENU_SC,null,Infinity);setRig(MENU_POS,BASE.B2);drawBoard();makeGhostLabel();state='menu';showUI({menu:true});
  renderer.setAnimationLoop(frame);$('#load').hidden=true;initVR();loadFonts();
  window.__br={speed:k=>{dbgSpeed=k},state:()=>state,cur:()=>cur&&cur.sc.id,act,primary,choose:o=>choose(o),audit(){const rows=[];for(const sc of SC)for(const o of sc.opts){const tD=sc.dec+.25;const P=buildPlay(sc,o,tD);rows.push({id:sc.id,o,ans:sc.ans===o,calls:P.calls.map(c=>c.b+':'+c.ty+'@'+c.t.toFixed(2)).join(' '),ghost:Object.entries(P.gArr).map(([b,t])=>b+'@'+t.toFixed(2)).join(' '),thr:P.thr?P.thr.base+'@'+(P.thr.t0+P.thr.dur).toFixed(2):'-',end:P.tEnd.toFixed(1)})}return rows}};
