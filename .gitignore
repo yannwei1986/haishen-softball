@@ -1,0 +1,14 @@
+# 白名單：預設全部不進版控，只放行要公開到 GitHub Pages 的檔案。
+# 提案報告、指令檔、舊版、.remember、金鑰設定檔都不會被 commit。
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/vendor/
+!/README.md
+
+# 金鑰與本機設定（保險起見再列一次）
+.env
+.env.*
+config.local.*
+*.secret.*

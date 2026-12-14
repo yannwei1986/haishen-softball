@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baserunning IQ</title>
+<meta name="claude:search" content="A softball baserunning decision trainer in 3D and WebXR virtual reality. You stand on a base as the runner, watch the pitch and the hit, and choose run, hold, tag up, halfway or freeze before time runs out, then see the outcome and the rule behind it. Seven lessons cover force plays, fly balls, two-out running, reading the third-base coach, where to throw on defense and a game-speed test, in English or Traditional Chinese. Works with a mouse or touch, or with Meta Quest controllers in VR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e3b2c;--ink:#f6f4ec;--acc:#e6f24a;--clay:#d9773e;--panel:rgba(10,44,33,.93);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}
+#brand{background:var(--panel);border:1px solid var(--line);padding:8px 14px 9px;border-radius:12px;pointer-events:auto}
+h1{font:700 26px/1.05 "Barlow Condensed","Noto Sans TC",sans-serif;margin:0}
+#brand p{margin:2px 0 0;font-size:14px;color:#cfe0d6}
+#ctrls{display:flex;gap:8px;flex-wrap:wrap;pointer-events:auto}
+button{font:600 16px Barlow,"Noto Sans TC",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#vr{background:var(--acc);color:#10261d;border-color:transparent;font-weight:700}
+#vr.off{background:var(--panel);color:var(--ink);border-color:var(--line)}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 24px "Barlow Condensed",sans-serif;background:var(--panel);padding:14px 22px;border-radius:12px;text-align:center;max-width:calc(100% - 32px)}
+#load small{display:block;font:400 14px Barlow,sans-serif;color:#cfe0d6;margin-top:4px}
+#sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,20,14,.6);padding:16px}
+#sheet[hidden]{display:none}
+#sheet .in{background:#0c3326;border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:100%;overflow:auto;padding:22px 24px}
+#sheet h2{font:700 32px/1.05 "Barlow Condensed","Noto Sans TC",sans-serif;margin:0 0 6px}
+#sheet h3{font:700 20px/1.2 "Barlow Condensed","Noto Sans TC",sans-serif;margin:18px 0 6px;color:var(--acc)}
+#sheet ol{margin:0;padding-left:22px}
+#sheet li{margin:4px 0}
+#sheet li b{color:var(--acc);font-weight:600}
+#sheet .note{font-size:14px;color:#cfe0d6;margin-top:16px}
+#sheet .row{display:flex;justify-content:flex-end;margin-top:16px}
+body.vr #bar,body.vr #sheet{display:none}
+@media(max-width:600px){#brand{display:none}#ctrls{margin-left:auto}button{padding:0 12px;font-size:15px}}
+</style>
+<script>
+window.addEventListener('error',e=>{const l=document.getElementById('load');if(l){l.hidden=false;l.textContent='Something went wrong: '+(e.message||'script error')}});
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<header id="bar">
+  <div id="brand"><h1 data-zh="跑壘判斷力">Baserunning IQ</h1><p data-zh="壘球跑壘判斷訓練（VR／電腦／手機）">Softball baserunning trainer · VR, laptop or phone</p></div>
+  <div id="ctrls">
+    <button id="lang" type="button">中文</button>
+    <button id="help" type="button" data-zh="怎麼玩">How to play</button>
+    <button id="vr" type="button" class="off">VR</button>
+  </div>
+</header>
+<div id="load">Loading the field…<small>Three.js and fonts, about 1 MB</small></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
+  <div class="in">
+    <h2 id="sh-t" data-zh="怎麼玩">How to play</h2>
+    <h3 data-zh="在 Meta Quest 上">On Meta Quest</h3>
+    <ol>
+      <li data-zh="用 Quest 內建的瀏覽器打開這個訓練頁面的網址。">Open this trainer's web address in the Quest's built-in Browser.</li>
+      <li data-zh="按右上角的「進入 VR」。你會站在壘包上當跑者。">Press Enter VR at the top right. You'll be standing on a base as the runner.</li>
+      <li data-zh="用任一手把指向按鈕、扣下扳機選擇，也可以直接按 A、B、X。">Point either controller at a button and pull the trigger, or press A, B or X.</li>
+    </ol>
+    <h3 data-zh="在電腦或手機上">On a laptop or phone</h3>
+    <ol>
+      <li data-zh="拖曳畫面環顧四周（球打到身後時要轉頭看）。">Drag to look around. Turn to follow balls hit behind you.</li>
+      <li data-zh="點按鈕，或按 1、2、3 做決定；空白鍵繼續。">Click a button or press 1, 2 or 3 to decide. Space continues.</li>
+    </ol>
+    <h3 data-zh="每一球之前，問自己">Before every pitch, ask</h3>
+    <ol>
+      <li data-zh="幾出局？兩出局：任何擊球都直接跑。">How many outs? Two outs: run on contact, every ball.</li>
+      <li data-zh="我被迫進壘嗎？是：滾地球一定跑。">Am I forced? Yes: run on every ground ball.</li>
+      <li data-zh="滾地球：在我前方就停，在我身後就跑。">Ground ball: in front of me, hold. Behind me, go.</li>
+      <li data-zh="飛球：深遠回壘踩壘，短的跑一半，平飛或內野高飛定住。">Fly ball: deep, tag up. Shallow, halfway. Liner or infield pop, freeze.</li>
+      <li data-zh="跑壘時球在身後：看三壘指導員。畫圈＝跑，舉雙手＝停。">Ball behind me while running: read the coach. Windmill means go, arms up means stop.</li>
+    </ol>
+    <h3 data-zh="新增課程">Extra lessons</h3>
+    <ol>
+      <li data-zh="守備判斷：球到你手上，選要傳哪個壘。">Defense: the ball is yours. Pick the base to throw to.</li>
+      <li data-zh="實戰速度測驗：畫面不放慢，1.8 秒內決定。十題全對拿「嫁禍卡」。">Game-speed test: no slow motion, 1.8 s to decide. Ten for ten earns a Blame Card.</li>
+    </ol>
+    <p class="note" data-zh="以一般慢速壘球規則為準。盜壘、離壘與本壘衝刺線等規定，請依你們聯盟的地方規則調整。">Based on common slow-pitch rules. Check your league's local rules on stealing, leading off and the commitment line at home.</p>
+    <div class="row"><button id="close" type="button" data-zh="關閉">Close</button></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+{
+const $=s=>document.querySelector(s);
+const V3=THREE.Vector3, DEG=Math.PI/180;
+
+/* ---------------- text ---------------- */
+let lang='en', best={}, cards=0;
+const tx=o=>o==null?'':(typeof o==='string'?o:(o[lang]??o.en));
+const S={
+ title:{en:'Baserunning IQ',zh:'跑壘判斷力'},
+ sub:{en:'Read the play, make the call. Short lessons for every runner and fielder on the team.',zh:'看懂局勢，做對決定。給每位跑者和守備員的短課。'},
+ check:{en:'Pre-pitch checklist',zh:'每球前檢查'},
+ langBtn:{en:'中文',zh:'English'},
+ play:{en:'Play ball',zh:'開始比賽'},
+ start:{en:'Start lesson',zh:'開始練習'},
+ next:{en:'Next play',zh:'下一球'},
+ finish:{en:'See results',zh:'看成績'},
+ watch:{en:'Watch the right call',zh:'看正確示範'},
+ watchAgain:{en:'Watch again',zh:'再看一次'},
+ retry:{en:'Try again',zh:'再練一次'},
+ menu:{en:'Menu',zh:'選單'},
+ nextL:{en:'Next lesson',zh:'下一課'},
+ back:{en:'Back',zh:'返回'},
+ yourCall:{en:'your call!',zh:'你的決定！'},
+ right:{en:'Right call',zh:'判斷正確'},
+ wrong:{en:'Not quite',zh:'判斷錯誤'},
+ slow:{en:'Too slow',zh:'太慢了'},
+ showing:{en:'The right call',zh:'正確判斷'},
+ you:{en:'YOU',zh:'你'},
+ outs:{en:'Outs',zh:'出局'},
+ why:{en:'Why',zh:'原因'},
+ would:{en:'What happened',zh:'結果'},
+ done:{en:'Lesson complete',zh:'完成這一課'},
+ tdone:{en:'Test complete',zh:'測驗完成'},
+ avg:{en:'Average decision time',zh:'平均決定時間'},
+ ready:{en:'Game-ready. See you on the field.',zh:'可以上場了，球場見！'},
+ review:{en:'Aim for 9 of 10. Review the lessons behind your misses, then try again.',zh:'目標是十題對九題。複習答錯的課程，再挑戰一次。'},
+ good:{en:'Solid. Run it again to make these calls automatic.',zh:'不錯！再練一次，讓判斷變成反射。'},
+ perfect:{en:'Perfect. Move on to the next lesson.',zh:'全對！繼續下一課。'},
+ vrEnter:{en:'Enter VR',zh:'進入 VR'},
+ vrNo:{en:'VR: open on Quest',zh:'VR：用 Quest 開啟'},
+ bestS:{en:'Best',zh:'最佳'},
+ checkT:{en:'Before every pitch',zh:'每一球之前'},
+ card:{en:'BLAME CARD',zh:'嫁禍卡'},
+ cardRule:{en:'Name one club member to drink one for you. No dodging.',zh:'可指定一位社員代你喝一杯，不得閃避。'},
+ cardNote:{en:'Anyone driving that day may swap in tea.',zh:'當天開車的人可以用茶代酒。'},
+ cardAt:{en:'Earned',zh:'取得時間'},
+ cardTot:{en:'Cards earned',zh:'累計張數'},
+ realMiss:{en:'Game speed is unforgiving. Ten for ten earns a Blame Card.',zh:'實戰速度不留情。十題全對才拿得到嫁禍卡。'},
+};
+const OPT={
+ run:{l:{en:'RUN',zh:'跑'},s:{en:'Go to the next base',zh:'進到下一個壘'},ic:'run'},
+ hold:{l:{en:'HOLD',zh:'停'},s:{en:'Stay on the base',zh:'留在壘上'},ic:'stop'},
+ tag:{l:{en:'TAG UP',zh:'回壘踩壘'},s:{en:'On the bag, go on the catch',zh:'接殺後再起跑'},ic:'tag'},
+ half:{l:{en:'HALFWAY',zh:'跑一半'},s:{en:'Go halfway and read it',zh:'半途觀察'},ic:'half'},
+ freeze:{l:{en:'FREEZE',zh:'定住'},s:{en:'No move till it is through',zh:'球穿過內野前不動'},ic:'freeze'},
+ go:{l:{en:'GO HOME',zh:'衝本壘'},s:{en:'Keep running and score',zh:'繼續跑回本壘'},ic:'go'},
+ stop:{l:{en:'STOP AT 3RD',zh:'停三壘'},s:{en:'Hold up at third',zh:'停在三壘'},ic:'stop'},
+ take3:{l:{en:'TAKE 3RD',zh:'進三壘'},s:{en:'Keep going to third',zh:'繼續跑到三壘'},ic:'run'},
+ stay2:{l:{en:'STOP AT 2ND',zh:'停二壘'},s:{en:'Hold up at second',zh:'停在二壘'},ic:'stop'},
+ th0:{l:{en:'THROW HOME',zh:'傳本壘'},s:{en:'To the catcher',zh:'傳給捕手'},ic:'base0'},
+ th1:{l:{en:'THROW TO 1ST',zh:'傳一壘'},s:{en:'To the first baseman',zh:'傳給一壘手'},ic:'base1'},
+ th2:{l:{en:'THROW TO 2ND',zh:'傳二壘'},s:{en:'To whoever covers second',zh:'傳給二壘補位'},ic:'base2'},
+ th3:{l:{en:'THROW TO 3RD',zh:'傳三壘'},s:{en:'To the third baseman',zh:'傳給三壘手'},ic:'base3'},
+};
+const CALL={safe:{en:'SAFE',zh:'安全上壘',c:'#22a862'},score:{en:'RUN SCORES',zh:'得分',c:'#22a862'},out:{en:'OUT',zh:'出局',c:'#d63c2f'},dp:{en:'DOUBLE PLAY',zh:'雙殺',c:'#d63c2f'}};
+const BN={B0:{en:'home',zh:'本壘'},B1:{en:'1st',zh:'一壘'},B2:{en:'2nd',zh:'二壘'},B3:{en:'3rd',zh:'三壘'}};
+const POSN={P:{en:'pitcher',zh:'投手'},C:{en:'catcher',zh:'捕手'},'1B':{en:'first baseman',zh:'一壘手'},'2B':{en:'second baseman',zh:'二壘手'},SS:{en:'shortstop',zh:'游擊手'},'3B':{en:'third baseman',zh:'三壘手'},LF:{en:'left fielder',zh:'左外野手'},LCF:{en:'left-center fielder',zh:'左中外野手'},RCF:{en:'right-center fielder',zh:'右中外野手'},RF:{en:'right fielder',zh:'右外野手'}};
+
+const LESSONS=[
+ {t:{en:'Ground balls: forced or free?',zh:'滾地球：被迫還是自由？'},d:{en:'Forced? Run no matter what. Free? Ball in front, hold. Behind, go.',zh:'被迫進壘一定跑；沒被迫：球在前方停、在身後跑。'},
+  hint:{en:'Before the pitch, ask: am I forced?',zh:'投球前先問：我被迫進壘嗎？'},
+  rules:[
+   [{en:'Forced means run',zh:'被迫進壘＝一定跑'},{en:'If every base behind you is filled (the batter counts), you must advance. Go hard at contact; there is nothing to read.',zh:'你身後每個壘都有人（打者也算），就必須進壘。擊出瞬間全力跑，不用判斷。'}],
+   [{en:'Not forced? Find the ball',zh:'沒被迫？先看球'},{en:'Hit in front of you (pitcher, shortstop, 3rd base): hold. The fielder is between you and the next base.',zh:'球打在你前方（投手、游擊、三壘）：停。守備員就在你和下一個壘之間。'}],
+   [{en:'Behind you means go',zh:'球在身後＝跑'},{en:'Hit behind you (2nd base, 1st base side): advance. The throw goes to 1st.',zh:'球打在你身後（二壘手、一壘方向）：推進。對方會傳一壘。'}]]},
+ {t:{en:'Fly balls and line drives',zh:'高飛球與平飛球'},d:{en:'Deep: tag up. Shallow: halfway. Line drive or pop-up: freeze.',zh:'深遠回壘踩壘、短飛跑一半、平飛與內野高飛定住。'},
+  hint:{en:'Watch how deep the ball is hit.',zh:'注意球被打得多深。'},
+  rules:[
+   [{en:'Under 2 outs, a catch sends you back',zh:'兩出局前，接殺要回壘'},{en:'If a fly is caught, you must touch your base after the catch before you advance, or you can be doubled off.',zh:'高飛球被接殺，你必須在接球後踩過原壘才能推進，否則會被雙殺。'}],
+   [{en:'Deep fly: tag up',zh:'深遠高飛：回壘踩壘'},{en:'Stand on the bag, watch the catch, leave the instant it hits the glove.',zh:'站在壘包上看接球，球一進手套立刻起跑。'}],
+   [{en:'Shallow fly: halfway',zh:'短高飛：跑一半'},{en:'Far enough to advance if it drops, close enough to get back if it is caught.',zh:'掉地可以推進，被接也來得及回壘。'}],
+   [{en:'Line drive or infield pop: freeze',zh:'平飛球、內野高飛：定住'},{en:'They are caught most of the time. Do not move until the ball is through the infield.',zh:'大多會被接殺。球穿過內野前不要動。'}]]},
+ {t:{en:'Two outs: run on contact',zh:'兩出局：擊出就跑'},d:{en:'Nothing to lose. Go on every batted ball.',zh:'沒有雙殺風險，任何擊球都直接跑。'},
+  hint:{en:'Count the outs first.',zh:'先數出局數。'},
+  rules:[
+   [{en:'Two outs means run on contact',zh:'兩出局＝擊出就跑'},{en:'Grounder, liner, fly or pop: go the moment the bat hits the ball.',zh:'滾地、平飛、高飛、內野高飛：球一被擊出就跑。'}],
+   [{en:'Nothing to lose',zh:'沒有損失'},{en:'A catch or an out at 1st ends the inning anyway. There is no double play to avoid, so never tag up or wait.',zh:'被接殺或一壘刺殺都是換局，沒有雙殺風險，所以不要回壘、不要等。'}],
+   [{en:'Make them make the play',zh:'逼對方做出好守備'},{en:'Running hard turns a bobble or a slow throw into a run.',zh:'全力跑，對方一個漏接或慢傳就變成得分。'}]]},
+ {t:{en:'Eyes on the coach',zh:'看三壘指導員'},d:{en:'Ball behind you? Don\'t look back. Read the coach.',zh:'球在身後？別回頭，看指導員手勢。'},
+  hint:{en:'The ball will be behind you. You will be moved to your spot on the bases mid-run: find the coach.',zh:'球會在你身後。畫面會把你移到跑壘途中的位置：找三壘指導員。'},
+  rules:[
+   [{en:'Ball in front? Use your eyes',zh:'球在前方？自己看'},{en:'If you can see the ball and the fielder without turning your head, judge it yourself.',zh:'不用轉頭就看得到球和守備員時，自己判斷。'}],
+   [{en:'Ball behind? Find the coach',zh:'球在身後？看指導員'},{en:'Turning around to look slows you down. Pick up the 3rd-base coach as you near 3rd.',zh:'回頭看球會讓你變慢。接近三壘時看三壘指導員。'}],
+   [{en:'Arm windmilling: go home',zh:'手臂畫圈：衝本壘'},{en:'Keep running, touch the inside corner of 3rd and score.',zh:'繼續跑，踩三壘內角，衝回本壘。'}],
+   [{en:'Both arms up: stop at 3rd',zh:'雙手舉高：停三壘'},{en:'Watch the coach until you reach the bag. The call can change as the throw comes in.',zh:'一直看指導員直到踩到壘包。對方傳球時手勢可能會改變。'}],
+   [{en:'Throw out of play: two bases',zh:'暴傳出界：進兩個壘'},{en:'If a throw goes into dead-ball territory, every runner gets two bases, counted from where they were when the throw was released. Check your league rules.',zh:'傳球飛進死球區，所有跑者從傳球離手那一刻的位置算，推進兩個壘。細節以大會規程為準。'}]]},
+ {t:{en:'Defense: where does it go?',zh:'守備判斷：球要傳哪裡？'},d:{en:'The ball is yours. Pick the base before the runners get there.',zh:'球到你手上，選對要傳的壘。'},
+  hint:{en:'Before the pitch: how many outs, where is the force, where will I throw?',zh:'投球前先想：幾出局？哪裡是封殺？球來要傳哪？'},
+  rules:[
+   [{en:'Decide before the pitch',zh:'投球前就決定'},{en:'If you start thinking when the ball arrives, you are already late. Know the outs, the force and your throw before every pitch.',zh:'球來了才想就來不及了。每一球前先想好出局數、封殺點和要傳哪裡。'}],
+   [{en:'Force on? Get the lead runner',zh:'有封殺：先抓領先跑者'},{en:'Runner on 1st and a grounder: go to 2nd. Bases loaded and the ball is near home: go home.',zh:'一壘有人的滾地球傳二壘；滿壘、球離本壘近就傳本壘。'}],
+   [{en:'Two outs: take the sure one',zh:'兩出局：拿最穩的出局'},{en:'Throw to 1st and the inning is over. If the batter is out at 1st, a runner crossing home does not count.',zh:'傳一壘結束這局。打者在一壘出局，三壘跑者踩回本壘也不算分。'}],
+   [{en:'No chance at home? Hit the infield',zh:'本壘來不及就傳內野'},{en:'A long throw that is too late only lets the batter take an extra base. Get the ball in and keep him at 1st.',zh:'來不及的長傳只會讓打者多推進一個壘。把球傳回內野，把打者擋在一壘。'}]]},
+ {test:1,lim:3.2,t:{en:'Game-day test',zh:'實戰測驗'},d:{en:'10 random plays from every lesson, less time to decide.',zh:'10 個隨機情境，決定時間更短。'},
+  hint:null,
+  rules:[
+   [{en:'Ten mixed plays',zh:'十個混合情境'},{en:'Plays from every lesson in random order. You get about half the time to decide.',zh:'所有課程的情境隨機出現，決定時間大約只有一半。'}],
+   [{en:'Three questions, every pitch',zh:'每球前問三件事'},{en:'How many outs? Am I forced? Where did the ball go?',zh:'幾出局？我被迫進壘嗎？球打到哪裡？'}],
+   [{en:'Target: 9 of 10',zh:'目標：十題對九題'},{en:'Hit that and you are ready for game day.',zh:'達到就可以上場比賽了。'}]]},
+ {test:1,real:1,lim:1.8,t:{en:'Game-speed test',zh:'實戰速度測驗'},d:{en:'No slow motion, 1.8 s to decide. Ten for ten earns a Blame Card.',zh:'畫面不放慢，1.8 秒內決定。十題全對得「嫁禍卡」。'},
+  hint:null,
+  rules:[
+   [{en:'Real time',zh:'真實速度'},{en:'The play keeps going at game speed while you decide. A late call costs you real ground, just like on the field.',zh:'你在決定時，比賽照常進行、不放慢。猶豫越久、起步越晚，跟球場上一樣。'}],
+   [{en:'1.8 seconds',zh:'1.8 秒'},{en:'Ten mixed plays from every lesson, defense included.',zh:'十個混合情境，包含守備判斷。'}],
+   [{en:'Ten for ten: Blame Card',zh:'十題全對：嫁禍卡'},{en:'Name one club member to drink one for you, no dodging. Anyone driving that day may swap in tea.',zh:'可指定一位社員代你喝一杯，不得閃避。當天開車的人可以用茶代酒。'}]]},
+];
+const DEFQ=[{en:'How many outs?',zh:'幾出局？'},{en:'Where is the force?',zh:'哪裡是封殺？'},{en:'Where will I throw?',zh:'球來要傳哪裡？'}];
+const SITQ=[{en:'How many outs?',zh:'幾出局？'},{en:'Am I forced?',zh:'我被迫進壘嗎？'},{en:'Will it be in front of me or behind me?',zh:'球會在我前方還是身後？'},{en:'Where is the 3rd-base coach?',zh:'三壘指導員在哪裡？'}];
+const CHECK=[
+ [{en:'How many outs?',zh:'幾出局？'},{en:'Two outs: run on contact, every ball.',zh:'兩出局：任何擊球都直接跑。'}],
+ [{en:'Am I forced?',zh:'我被迫進壘嗎？'},{en:'Yes: run on every ground ball.',zh:'是：滾地球一定跑。'}],
+ [{en:'Ground ball?',zh:'滾地球？'},{en:'In front of me: hold. Behind me: go.',zh:'在我前方：停。在我身後：跑。'}],
+ [{en:'Fly ball?',zh:'飛球？'},{en:'Deep: tag up. Shallow: halfway. Liner or infield pop: freeze.',zh:'深遠：回壘踩壘。短：跑一半。平飛或內野高飛：定住。'}],
+ [{en:'Ball behind me while running?',zh:'跑壘時球在身後？'},{en:'Read the coach: windmill means go, arms up means stop.',zh:'看指導員：畫圈＝跑，舉雙手＝停。'}],
+];
+
+/* ---------------- scenarios ---------------- */
+const SC=[
+{id:'g1',L:0,you:'B1',on:['B1'],outs:0,hit:{k:'ground',f:'SS',at:[-15,30],dur:1.1},thr:'B2',dec:.15,opts:['run','hold'],ans:'run',call:{run:[['B2','out'],['B1','safe',3.9]],hold:[['B2','dp']]},
+ why:{en:`The batter must run to 1st, so you are forced to 2nd. A forced runner has nothing to read: run hard at contact. The shortstop goes to 2nd and gets you, but you were running hard, so there is no time to turn two. The batter is safe at 1st: one out instead of two.`,zh:`打者一定要跑一壘，所以你被迫進二壘。被迫的跑者不用判斷：擊出就全力跑。游擊手傳二壘封殺你，但你全力跑，對方來不及轉傳一壘，打者安全上壘：只丟一個出局，不是兩個。`},
+ w:{hold:{en:`You can't stay: two runners can't share 1st. Standing still lets them force you at 2nd and then get the batter. Double play.`,zh:`你不能留著：兩個跑者不能同佔一壘。站著不動，對方先封殺你在二壘再傳一壘：雙殺。`}}},
+{id:'g2',L:0,you:'B2',on:['B2'],outs:1,hit:{k:'ground',f:'SS',at:[-12,31],dur:1.0},thr:'B1',dec:.15,opts:['run','hold'],ans:'hold',alt:{run:'B3'},call:{run:[['B3','out']]},
+ why:{en:`1st base is empty, so you are not forced. The ball is in front of you: the shortstop is between you and 3rd. Hold until he throws to 1st.`,zh:`一壘沒人，你沒有被迫進壘。球在你前方：游擊手就在你和三壘之間。停住，等他傳一壘。`},
+ w:{run:{en:`You ran straight at the fielder holding the ball. He throws to 3rd and you are tagged out. A free out.`,zh:`你朝著拿球的守備員跑過去。他一傳三壘你就被觸殺，白送一個出局。`}}},
+{id:'g3',L:0,you:'B2',on:['B2'],outs:0,hit:{k:'ground',f:'2B',at:[24,30],dur:1.2},thr:'B1',dec:.15,opts:['run','hold'],ans:'run',call:{run:[['B3','safe']]},
+ why:{en:`Not forced, but the ball is hit behind you to the right side. The second baseman throws to 1st and you take 3rd. With fewer than 2 outs, a runner on 3rd scores on a fly ball or almost any hit.`,zh:`沒被迫，但球打在你身後的右半邊。二壘手只能傳一壘，你推進三壘。兩出局前，三壘跑者靠一支高飛球或安打就能得分。`},
+ w:{hold:{en:`Safe, but you gave away a free base. Ball behind you means go.`,zh:`安全，但你白白放棄一個壘。球在身後就要跑。`}}},
+{id:'g4',L:0,you:'B2',on:['B1','B2'],outs:1,hit:{k:'ground',f:'3B',at:[-24,11],dur:1.6,amp:.35},thr:'B1',dec:.15,opts:['run','hold'],ans:'run',alt:{hold:'B3'},call:{run:[['B3','safe']],hold:[['B3','out']]},
+ why:{en:`The ball is in front of you, which usually means hold. But the runner on 1st is forced to 2nd, so you are forced to 3rd. Forced beats everything. The 3rd baseman charged in, so he throws to 1st and you are safe.`,zh:`球在你前方，平常要停。但一壘跑者被迫進二壘，所以你也被迫進三壘。被迫進壘優先於一切。三壘手衝前接球，只能傳一壘，你安全。`},
+ w:{hold:{en:`You can't stay: your teammate is coming to 2nd. The shortstop covers 3rd and they force you out.`,zh:`你不能留：隊友正跑向二壘。游擊手補三壘，直接封殺你。`}}},
+{id:'g5',L:0,you:'B3',on:['B3'],outs:1,hit:{k:'ground',f:'P',at:[3,13.5],dur:.75,amp:.5},thr:'B1',dec:.12,opts:['run','hold'],ans:'hold',alt:{run:'B0'},call:{run:[['B0','out']]},
+ why:{en:`Not forced, and the ball came right back to the pitcher, straight in front of you. Hold. He checks you, throws to 1st, and you are still on 3rd for the next batter.`,zh:`沒被迫，而且球直接回到投手手上，就在你正前方。停住。投手看你一眼再傳一壘，你還在三壘等下一棒。`},
+ w:{run:{en:`The pitcher simply throws home and you are out by a mile.`,zh:`投手直接傳本壘，你會被遠遠地刺殺。`}}},
+{id:'g6',L:0,you:'B3',on:['B1','B3'],outs:0,hit:{k:'ground',f:'2B',at:[22,31],dur:1.2},thr:'B2',dec:.15,opts:['run','hold'],ans:'run',call:{run:[['B2','out'],['B0','score']],hold:[['B2','out']]},
+ why:{en:`Runners on 1st and 3rd, nobody out, grounder to the right side. The second baseman goes to 2nd for the force and the double play, and nobody is watching you: run at contact and score. Even if they turn two there are only two outs, so your run counts.`,zh:`一三壘有人、無人出局，滾地球打到右半邊。二壘手傳二壘封殺、拚雙殺，根本顧不到你：擊出就跑，回本壘得分。就算對方雙殺成功也才兩出局，這分照算。`},
+ w:{hold:{en:`They took the force at 2nd and you are still standing on 3rd. A free run left on the bag.`,zh:`對方在二壘封殺，你還站在三壘。白白放掉一分。`}}},
+{id:'g7',L:0,you:'B2',on:['B1','B2','B3'],outs:0,hit:{k:'ground',f:'SS',at:[-14,29],dur:1.0},thr:'B2',dec:.15,opts:['run','hold'],ans:'run',alt:{hold:'B3'},call:{run:[['B2','out'],['B3','safe'],['B0','score',3.6]],hold:[['B3','out']]},
+ why:{en:`Bases loaded: every runner is forced. The ball is right in front of you, which would normally mean hold, but forced beats everything. The shortstop flips to 2nd for the lead force, you are safe at 3rd and a run scores.`,zh:`滿壘：每個跑者都被迫進壘。球就在你正前方，平常要停，但被迫進壘優先於一切。游擊手傳二壘封殺，你安全上三壘，三壘跑者回來得分。`},
+ w:{hold:{en:`You can't stay: your teammate is coming to 2nd. The shortstop throws to 3rd and forces you out, and the rally stalls.`,zh:`你不能留：隊友正跑向二壘。游擊手傳三壘就封殺你，整個攻勢卡住。`}}},
+{id:'g8',L:0,you:'B3',on:['B3'],outs:1,hit:{k:'ground',f:'2B',at:[26,30],dur:1.3},thr:'B1',dec:.15,opts:['run','hold'],ans:'run',call:{run:[['B1','out'],['B0','score']],hold:[['B1','out']]},
+ why:{en:`Runner on 3rd, fewer than 2 outs, grounder to the right side. The second baseman is moving away from home and takes the easy out at 1st. Go at contact and you score standing up. Compare it with a ball hit back to the pitcher: that one you hold.`,zh:`三壘有人、兩出局前，滾地球打到右半邊。二壘手接球時身體背向本壘，只能傳一壘拿打者。擊出就跑，輕鬆回本壘得分。對照球打回投手的情況：那種要停。`},
+ w:{hold:{en:`They take the out at 1st and you are still on 3rd, now with 2 outs. You gave back the easiest run in the game.`,zh:`對方在一壘拿到出局，你還在三壘，而且變成兩出局。全場最好拿的一分就這樣丟了。`}}},
+
+{id:'f1',L:1,you:'B3',on:['B3'],outs:1,hit:{k:'fly',f:'LCF',at:[-12,70],dur:4.2,apex:24},thr:'B0',dec:.6,opts:['tag','half','run'],ans:'tag',alt:{run:'B3'},call:{tag:[['B0','score']],run:[['B3','dp']]},
+ why:{en:`Deep fly, fewer than 2 outs, you on 3rd: tag up. Stand on the bag, leave the moment it is caught, and you score on the sacrifice fly.`,zh:`深遠高飛、兩出局前、你在三壘：回壘踩壘。站在壘包上，球一被接住就起跑，靠高飛犧牲打回本壘得分。`},
+ w:{half:{en:`From halfway you have to go back and touch 3rd after the catch. By then it is too late to score.`,zh:`跑到一半的話，接殺後要先回三壘再起跑，那就來不及得分了。`},run:{en:`You left before the catch. They throw to 3rd and you are doubled off, and your run doesn't count.`,zh:`你在接球前就跑了。對方傳三壘，你被雙殺，這分也不算。`}}},
+{id:'f2',L:1,you:'B1',on:['B1'],outs:0,hit:{k:'fly',f:'RCF',at:[16,44],dur:2.6,apex:11,drop:1,roll:[14,47],rdur:.7},thr:'B2',dec:.6,opts:['tag','half','run'],ans:'half',call:{half:[['B2','safe']],tag:[['B2','out']],run:[['B2','safe']]},
+ why:{en:`A shallow fly that could drop: go halfway. If it is caught you get back to 1st easily. When it drops you are already on your way and beat the throw to 2nd.`,zh:`可能掉地的短高飛：跑一半。被接殺可以輕鬆回一壘；掉地時你已經在路上，能比傳球先到二壘。`},
+ w:{tag:{en:`Waiting on the bag means starting from zero when it drops. You are forced, and the throw beats you to 2nd.`,zh:`在壘上等，掉地時你得從零開始跑。你是被迫進壘，傳球比你先到二壘。`},run:{en:`Safe this time, but only because it dropped. If he had caught it, you would have been doubled off at 1st.`,zh:`這次安全，只因為球掉了。如果被接住，你會在一壘被雙殺。`}}},
+{id:'f3',L:1,you:'B2',on:['B2'],outs:1,hit:{k:'line',f:'SS',at:[-13,29],dur:.45,apex:1.9},thr:null,dec:.06,opts:['run','freeze'],ans:'freeze',alt:{run:'B2'},call:{run:[['B2','dp']]},
+ why:{en:`Line drive at an infielder: freeze. It is caught or past him in half a second. If you break and it is caught, you are doubled off. Move only once it is through.`,zh:`平飛球打向內野手：定住。半秒內不是被接就是穿過。你先跑而球被接，就會被雙殺。等球穿過再動。`},
+ w:{run:{en:`The shortstop catches it and throws to 2nd before you can get back. Double play, inning over.`,zh:`游擊手接住後傳二壘，你來不及回壘。雙殺，換局。`}}},
+{id:'f4',L:1,you:'B2',on:['B2'],outs:0,hit:{k:'fly',f:'RF',at:[30,68],dur:4.4,apex:26},thr:'B3',dec:.6,opts:['tag','half','run'],ans:'tag',alt:{run:'B2'},call:{tag:[['B3','safe']],run:[['B2','dp']]},
+ why:{en:`Deep fly to right with you on 2nd: tag up. Right field to 3rd is the longest throw on the field. Leave on the catch and you are on 3rd with 1 out.`,zh:`右外野深遠高飛，你在二壘：回壘踩壘。右外野傳三壘是全場最遠的傳球。接殺後起跑，一出局就站上三壘。`},
+ w:{half:{en:`Halfway only helps if the ball drops. On a deep catch you have to go back to 2nd. A free base wasted.`,zh:`跑一半只有在球掉地時有用。深遠球被接，你只能回二壘，白白浪費一個壘。`},run:{en:`You were at 3rd when he caught it. The throw goes back to 2nd and you are doubled off.`,zh:`他接到時你已經在三壘。對方回傳二壘，你被雙殺。`}}},
+{id:'f5',L:1,you:'B1',on:['B1'],outs:1,hit:{k:'pop',f:'2B',at:[12,23],dur:3.8,apex:21},thr:null,dec:.6,opts:['hold','half','run'],ans:'hold',alt:{run:'B1'},call:{run:[['B1','dp']]},
+ why:{en:`Infield pop-ups are caught almost every time. Stay on the bag: there is nothing to gain and a double play to lose.`,zh:`內野高飛球幾乎都會被接殺。站在壘上：沒有好處，只有被雙殺的風險。`},
+ w:{half:{en:`You got back, but halfway buys nothing on an infield pop. Stay on the bag.`,zh:`你回得來，但內野高飛跑一半沒有任何好處。待在壘上。`},run:{en:`The second baseman catches it and throws to 1st. You are doubled off.`,zh:`二壘手接殺後傳一壘，你被雙殺。`}}},
+{id:'f6',L:1,you:'B3',on:['B1','B2','B3'],outs:0,hit:{k:'line',f:'SS',at:[-13,29],dur:.45,apex:1.9},run:{B1:{to:[]},B2:{to:[]}},thr:null,dec:.06,opts:['run','freeze'],ans:'freeze',alt:{run:'B3'},call:{run:[['B3','dp']]},
+ why:{en:`Bases loaded, line drive at the shortstop: freeze. Being forced only matters if the ball hits the ground. On a caught liner everyone has to go back, and anyone off the bag can be doubled off.`,zh:`滿壘、平飛球打向游擊手：定住。被迫進壘只在球落地時才算數。平飛球被接殺，所有人都要回壘，離壘的人就會被雙殺。`},
+ w:{run:{en:`The shortstop catches it and throws to 3rd before you get back. Double play, and the bases-loaded chance is gone.`,zh:`游擊手接殺後傳三壘，你來不及回壘。雙殺，滿壘機會就這樣沒了。`}}},
+
+{id:'t1',L:2,you:'B2',on:['B2'],outs:2,hit:{k:'fly',f:'LF',at:[-22,70],dur:4.3,apex:22,drop:1,roll:[-23,74],rdur:.7},thr:'B0',dec:.1,to:['B3','B0'],opts:['run','tag'],ans:'run',call:{run:[['B0','score']],tag:[['B0','out']]},
+ why:{en:`Two outs: run at contact. If it is caught the inning is over anyway. If it drops, like this one, you are already around 3rd and score easily.`,zh:`兩出局：擊出就跑。被接殺本來就換局；像這球掉地，你早已繞過三壘輕鬆得分。`},
+ w:{tag:{en:`Tagging up with two outs wastes four seconds. You only start when it lands, and the throw beats you home.`,zh:`兩出局還回壘踩壘，浪費了四秒。球落地你才起跑，傳球比你先到本壘。`}}},
+{id:'t2',L:2,you:'B3',on:['B3'],outs:2,hit:{k:'ground',f:'SS',at:[-15,31],dur:1.1,bob:1.3},thr:'B1',dec:.1,opts:['run','hold'],ans:'run',call:{run:[['B0','score'],['B1','safe']]},
+ why:{en:`With two outs the defense only needs the batter at 1st, so "hold on a ball in front of you" no longer applies. Run at contact: the shortstop bobbled it and you score.`,zh:`兩出局時防守只要刺殺打者，所以「球在前方要停」不再適用。擊出就跑：游擊手漏接一下，你就得分了。`},
+ w:{hold:{en:`Holding gains nothing with two outs. If they get the batter, you are stranded. Here they bobbled it, and you would have scored.`,zh:`兩出局時停住沒有好處。對方刺殺打者你就殘壘；這球漏接了，跑的話早就得分。`}}},
+{id:'t3',L:2,you:'B1',on:['B1'],outs:2,hit:{k:'line',f:'RF',at:[25,52],dur:1.3,apex:3.4,drop:1,roll:[28,62],rdur:1.4},thr:'B3',dec:.06,to:['B2','B3'],gp:{freeze:{w:'land',to:['B2']}},opts:['run','freeze'],ans:'run',call:{run:[['B3','safe']],freeze:[['B2','safe']]},
+ why:{en:`Normally you freeze on a line drive. With two outs a caught liner ends the inning anyway, so run at contact. That head start turns a single into first-to-third.`,zh:`平常遇到平飛球要定住。但兩出局時平飛球被接也是換局，所以擊出就跑。這個起步讓你一支安打就從一壘跑上三壘。`},
+ w:{freeze:{en:`Freezing cost you a full second, so you had to stop at 2nd instead of reaching 3rd.`,zh:`定住讓你慢了整整一秒，只能停在二壘，到不了三壘。`}}},
+{id:'t4',L:2,you:'B2',on:['B2'],outs:2,hit:{k:'pop',f:'SS',at:[-14,26],dur:3.8,apex:21,drop:1,roll:[-15,27],rdur:.5},thr:'B0',dec:.1,to:['B3','B0'],opts:['run','hold'],ans:'run',alt:{hold:'B1'},call:{run:[['B0','score']]},
+ why:{en:`Two outs: run even on a pop-up. Most are caught and the inning ends, no harm done. This one was dropped, and you were already rounding 3rd.`,zh:`兩出局：連內野高飛球也要跑。大部分被接殺就換局，沒有損失。這球掉了，你早已繞過三壘。`},
+ w:{hold:{en:`If it is caught, the inning ends either way. When it is dropped, a runner who held is still standing on 2nd.`,zh:`被接殺的話，跑不跑都換局。掉球時，停住的跑者還站在二壘。`}}},
+
+{id:'c1',L:3,you:'B2',on:['B2'],outs:1,round:1,blink:.6,hit:{k:'ground',f:'RF',at:[27,52],dur:2.5,amp:.4},thr:'B0',dec:2.0,coach:[[1.3,'go']],to:['B3','B0'],opts:['go','stop'],ans:'go',call:{go:[['B0','score']]},
+ why:{en:`The coach is windmilling: keep going and score. The ball was behind you in right field. You could not judge that throw, but the coach could.`,zh:`指導員手臂畫圈：繼續跑回本壘得分。球在你身後的右外野。你無法判斷那個傳球，但指導員看得到。`},
+ w:{stop:{en:`The coach sent you, and the long throw from right never had a chance. Stopping cost your team a run.`,zh:`指導員要你跑，右外野的長傳根本來不及。停下來讓球隊少了一分。`}}},
+{id:'c2',L:3,you:'B2',on:['B2'],outs:0,round:1,blink:.6,hit:{k:'line',f:'LF',at:[-27,44],dur:1.2,apex:3,drop:1,roll:[-28,49],rdur:.6},thr:'B0',dec:2.0,coach:[[1.2,'stop']],to:['B3','B0'],opts:['go','stop'],ans:'stop',call:{go:[['B0','out']]},
+ why:{en:`Both arms up means stop. A hard single straight to the left fielder gives him a short, strong throw home. With nobody out, the batters behind you can still drive you in.`,zh:`雙手舉高＝停。強勁安打直接到左外野手面前，回傳本壘又短又快。無人出局，後面的打者還能把你打回來。`},
+ w:{go:{en:`You ran through the stop sign. The throw beats you by a step and a scoring chance becomes an out.`,zh:`你無視停止手勢。傳球比你早一步到，得分機會變成出局。`}}},
+{id:'c3',L:3,you:'B2',on:['B2'],outs:2,round:1,blink:.6,hit:{k:'fly',f:'RCF',at:[20,62],dur:2.6,apex:9,drop:1,roll:[22,80],rdur:2.2},thr:'B0',dec:2.0,coach:[[1.2,'go']],to:['B3','B0'],batTo:['B1','B2'],opts:['go','stop'],ans:'go',call:{go:[['B0','score']]},
+ why:{en:`Two outs and the ball is rolling to the wall: the coach waves you home. Don't slow down to look back. Trust the windmill.`,zh:`兩出局，球滾向全壘打牆：指導員揮手要你回本壘。不要減速回頭看，相信畫圈手勢。`},
+ w:{stop:{en:`With two outs and the ball at the wall, stopping at 3rd leaves an easy run on the bases.`,zh:`兩出局、球在牆邊，停在三壘等於白白放掉一分。`}}},
+{id:'c4',L:3,you:'B2',on:['B2'],outs:1,round:1,blink:.6,hit:{k:'ground',f:'LCF',at:[-5,50],dur:2.4,amp:.4},thr:'B0',dec:2.3,coach:[[.9,'go'],[2.0,'stop']],to:['B3','B0'],opts:['go','stop'],ans:'stop',call:{go:[['B0','out']]},
+ why:{en:`The coach started waving, then threw both arms up when the center fielder charged and made a quick throw. Keep your eyes on the coach all the way to 3rd: the call can change.`,zh:`指導員原本揮手要你跑，看到中外野手衝前快傳後改成雙手舉高。一路看著指導員直到三壘：手勢隨時會變。`},
+ w:{go:{en:`You went on the first signal and missed the change. The throw was waiting for you at home.`,zh:`你只看了第一個手勢，沒看到改變。球早已在本壘等你。`}}},
+{id:'c5',L:3,you:'B1',on:['B1'],outs:1,startAt:['B1','B2',.88],face:'B3',blink:1.0,hit:{k:'ground',f:'SS',at:[-15,30],dur:1.1},thr:'B1',wild:1,dec:3.6,coach:[[3.3,'go']],to:['B2','B3'],batTo:['B1','B2'],gp:{stay2:{w:'now',to:['B2']}},opts:['take3','stay2'],ans:'take3',call:{take3:[['B3','safe']],stay2:[['B2','safe']]},
+ why:{en:`The throw to 1st went into dead-ball territory. Every runner gets two bases, counted from where they were when the throw was released. You had already left 1st, so you are awarded 3rd, and the coach is waving you on: take it. Check your league rules for exactly where dead-ball territory starts.`,zh:`傳一壘的球飛進死球區。所有跑者從傳球離手那一刻的位置算，推進兩個壘。你那時已經離開一壘，所以判給你三壘，指導員也在揮手：繼續跑。死球線在哪裡，以大會規程為準。`},
+ w:{stay2:{en:`The umpire was giving you 3rd. Stopping at 2nd hands a base back to the defense, and the batter, who was awarded 2nd, has nowhere to go.`,zh:`裁判本來就判給你三壘。停在二壘等於把壘包還給對方，被判到二壘的打者也卡住了。`}}},
+
+{id:'d1',L:4,def:1,on:['B1'],outs:0,hit:{k:'ground',f:'SS',at:[-15,30],dur:1.1},thr:'B2',dec:.85,opts:['th2','th1'],ans:'th2',alt:{th1:'B1'},call:{th2:[['B2','out'],['B1','safe',3.9]],th1:[['B1','out'],['B2','safe',3.4]]},
+ why:{en:`Runner on 1st, nobody out, grounder to you: go to 2nd. Take the lead runner off the bases, and with a quick turn you might get two.`,zh:`一壘有人、無人出局，滾地球到你手上：傳二壘。先把領先跑者拿掉，二壘手轉傳得快還有機會雙殺。`},
+ w:{th1:{en:`You got the batter, but now the runner stands on 2nd in scoring position. One single and he scores.`,zh:`你拿到打者，但跑者站上二壘得點圈，下一支安打他就回來了。`}}},
+{id:'d2',L:4,def:1,on:['B3'],outs:1,hit:{k:'ground',f:'3B',at:[-36,17],dur:1.2,amp:.35},run:{B3:{t:.3,to:['B0']}},thr:'B0',dec:.95,opts:['th0','th1'],ans:'th0',alt:{th1:'B1'},call:{th0:[['B0','out']],th1:[['B1','out'],['B0','score',3.5]]},
+ why:{en:`The runner on 3rd broke for home on contact, and the ball came to you close to the plate. Your throw beats him easily: go home and take the run off the board.`,zh:`三壘跑者一擊出就衝本壘，球又打到離本壘很近的你手上。你的傳球一定比他先到：傳本壘，直接把這一分擋下來。`},
+ w:{th1:{en:`You got the out at 1st, but the runner walked in from 3rd. An out for a run is a bad trade here.`,zh:`你在一壘拿到出局，但三壘跑者輕鬆回本壘。用一分換一個出局，這筆交易不划算。`}}},
+{id:'d3',L:4,def:1,on:['B2'],outs:1,hit:{k:'ground',f:'LCF',at:[-12,62],dur:2.8,amp:.4},run:{B2:{t:.2,to:['B3','B0']}},batTo:{th0:['B1','B2'],_:['B1']},thr:'B2',dec:2.5,opts:['th0','th2'],ans:'th2',alt:{th0:'B0'},call:{th0:[['B0','score',6.6],['B2','safe',7.2]],th2:[['B0','score',6.6],['B1','safe',4.0]]},
+ why:{en:`A base hit into the gap with a runner on 2nd: he is scoring, and a long throw home will not beat him. Hit the infielder covering 2nd and keep the batter at 1st, so the double play is still on.`,zh:`跑者在二壘、安打打進外野空檔：這分大概擋不住，長傳本壘也來不及。把球傳給補二壘的內野手，把打者擋在一壘，還保留雙殺的機會。`},
+ w:{th0:{en:`The throw home was late, the run scored anyway, and the batter took 2nd on the throw. Now there is another runner in scoring position.`,zh:`傳本壘來不及，分照樣丟，打者還趁傳球跑上二壘，又多一個得點圈跑者。`}}},
+{id:'d4',L:4,def:1,on:['B1','B2','B3'],outs:1,hit:{k:'ground',f:'P',at:[3,13.5],dur:.75,amp:.5},thr:'B0',dec:.6,opts:['th0','th1'],ans:'th0',alt:{th1:'B1'},call:{th0:[['B0','out']],th1:[['B1','out'],['B0','score',3.5]]},
+ why:{en:`Bases loaded, one out, the ball comes back to you: throw home. Every base is a force, home is the closest, and it stops the run. The catcher can even fire to 1st for the double play.`,zh:`滿壘、一出局，球回到你手上：傳本壘。每個壘都是封殺，本壘最近、最穩，還直接擋下一分。捕手甚至可以再傳一壘拚雙殺。`},
+ w:{th1:{en:`You got the batter, but the runner from 3rd scored. Home was closer and would have saved the run.`,zh:`你拿到打者，但三壘跑者踩回本壘得分。本壘更近，本來可以把這分擋下。`}}},
+{id:'d5',L:4,def:1,on:['B3'],outs:2,hit:{k:'ground',f:'SS',at:[-15,31],dur:1.1},thr:'B1',dec:.85,opts:['th1','th0'],ans:'th1',alt:{th0:'B0'},call:{th1:[['B1','out']],th0:[['B0','score',3.4],['B1','safe',3.9]]},
+ why:{en:`Two outs: take the sure out at 1st and the inning is over. The runner from 3rd may cross the plate first, but when the third out is the batter at 1st, that run does not count.`,zh:`兩出局：傳一壘拿最穩的出局，這局就結束了。三壘跑者可能先踩過本壘，但第三個出局是打者在一壘被刺殺時，這分不算。`},
+ w:{th0:{en:`With two outs the runner was going on contact and beat your throw home. Now the run counts and the batter is safe too.`,zh:`兩出局時跑者一擊出就衝，比你的傳球先到本壘。這分算數，打者也安全上壘。`}}},
+];
+const MENU_SC={id:'menu',you:'B1',on:[],outs:0,hit:{k:'ground',f:'SS',at:[-15,30],dur:1},thr:null,dec:99,opts:[],call:{}};
+
+/* ---------------- field geometry ---------------- */
+const D=19.812, DG=D/Math.SQRT2;
+const BASE={B0:new V3(0,0,0),B1:new V3(DG,0,-DG),B2:new V3(0,0,-2*DG),B3:new V3(-DG,0,-DG)};
+const NEXT={B0:'B1',B1:'B2',B2:'B3',B3:'B0'};
+const pol=(a,r)=>new V3(r*Math.sin(a*DEG),0,-r*Math.cos(a*DEG));
+const FPOS={P:pol(0,15.6),C:new V3(0,0,1.6),'1B':pol(40,22),'2B':pol(17,34),SS:pol(-17,34),'3B':pol(-40,22),LF:pol(-30,62),LCF:pol(-10,68),RCF:pol(10,68),RF:pol(30,62)};
+const FIELDERS=Object.keys(FPOS);
+const U1=new V3(Math.SQRT1_2,0,-Math.SQRT1_2), N1=new V3(Math.SQRT1_2,0,Math.SQRT1_2);
+const U3=new V3(-Math.SQRT1_2,0,-Math.SQRT1_2), N3=new V3(-Math.SQRT1_2,0,Math.SQRT1_2);
+const COACH3=U3.clone().multiplyScalar(15.5).addScaledVector(N3,4.2);
+const COACH1=U1.clone().multiplyScalar(15.5).addScaledVector(N1,4.2);
+const ROUND=BASE.B2.clone().lerp(BASE.B3,.72);
+const BATPOS=new V3(-.95,0,.1), UMP=new V3(0,0,2.7);
+const PITCH_FROM=new V3(.3,1.05,-14.7), CONTACT=new V3(.15,.85,.1);
+const DUG=[0,1,2].map(i=>U3.clone().multiplyScalar(9+i*1.6).addScaledVector(N3,6.4));
+const MENU_POS=new V3(0,0,5.6);
+const RUN_V=6.5, THR_V=15;
+
+/* ---------------- renderer ---------------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.xr.enabled=true;
+renderer.xr.setReferenceSpaceType('local-floor');
+$('#stage').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const HOR=new THREE.Color('#d4e7ef');
+scene.background=HOR; scene.fog=new THREE.Fog(HOR,150,560);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1400);
+const rig=new THREE.Group(); scene.add(rig); rig.add(camera); camera.position.set(0,1.65,0);
+scene.add(new THREE.HemisphereLight('#e2f1ff','#5b7440',1.5));
+const sun=new THREE.DirectionalLight('#fff0d4',2.3); sun.position.set(-80,120,60); scene.add(sun);
+
+const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(11);
+function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=8;return t}
+const lam=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m};
+
+/* sky */
+{
+ const g=new THREE.SphereGeometry(900,32,16);
+ const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color('#3b7fd3')},hor:{value:HOR.clone()}},
+  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 top;uniform vec3 hor;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);\n#include <colorspace_fragment>\n}'});
+ const sky=new THREE.Mesh(g,m); sky.renderOrder=-10; scene.add(sky);
+ const hillM=lam('#6f9a78');
+ [[-60,330,140,34],[-20,360,180,46],[25,340,150,38],[70,320,130,30],[115,300,120,26],[-110,310,140,32]].forEach(([a,r,w,h])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1,20,10),hillM);s.scale.set(w,h,w*.6);s.position.copy(pol(a,r));s.position.y=-h*.35;scene.add(s)});
+}
+/* grass, track, infield */
+{
+ const gt=ctex(256,256,(c,w,h)=>{c.fillStyle='#3e8a3b';c.fillRect(0,0,w,h);c.fillStyle='#4a9944';c.fillRect(0,0,w/2,h);for(let i=0;i<2600;i++){c.fillStyle=`rgba(${20+rnd()*40|0},${70+rnd()*70|0},${20+rnd()*30|0},.28)`;c.fillRect(rnd()*w,rnd()*h,1.6,1.6)}},[60,60]);
+ gt.center.set(.5,.5); gt.rotation=Math.PI/4;
+ flat(new THREE.PlaneGeometry(800,800),lam('#ffffff',{map:gt}),0);
+ const trk=new THREE.RingGeometry(80,84.2,96,1,Math.PI/4-.03,Math.PI/2+.06);
+ flat(trk,lam('#b7774a',{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),.01);
+ const dt=ctex(256,256,(c,w,h)=>{c.fillStyle='#c37a47';c.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const l=rnd()<.5;c.fillStyle=l?'rgba(230,170,120,.35)':'rgba(120,60,30,.3)';c.fillRect(rnd()*w,rnd()*h,1.5,1.5)}},[.22,.22]);
+ const dirtM=lam('#ffffff',{map:dt,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ // skinned infield: arc around pitcher plus home circle
+ const C=new THREE.Vector2(0,15.24), R=19.5, off=1.8;
+ const u1=new THREE.Vector2(Math.SQRT1_2,Math.SQRT1_2), n1=new THREE.Vector2(Math.SQRT1_2,-Math.SQRT1_2);
+ const a=n1.clone().multiplyScalar(off).sub(C); const au=a.dot(u1); const t=-au+Math.sqrt(au*au-a.lengthSq()+R*R);
+ const P1=n1.clone().multiplyScalar(off).add(u1.clone().multiplyScalar(t)); const P3=new THREE.Vector2(-P1.x,P1.y);
+ const h1=n1.clone().multiplyScalar(off).add(u1.clone().multiplyScalar(3)); const h3=new THREE.Vector2(-h1.x,h1.y);
+ const sh=new THREE.Shape(); sh.moveTo(h1.x,h1.y); sh.lineTo(P1.x,P1.y);
+ sh.absarc(C.x,C.y,R,Math.atan2(P1.y-C.y,P1.x-C.x),Math.atan2(P3.y-C.y,P3.x-C.x),false);
+ sh.lineTo(h3.x,h3.y); const hr=h1.length(); sh.absarc(0,0,hr,Math.atan2(h3.y,h3.x),Math.atan2(h1.y,h1.x)+Math.PI*2,false);
+ flat(new THREE.ShapeGeometry(sh,48),dirtM,.02);
+ // chalk
+ const chalk=lam('#f4f2ea',{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+ const line=(a,b,w=.08)=>{const d=b.clone().sub(a);const L=d.length();const m=flat(new THREE.PlaneGeometry(w,L),chalk,.03);m.position.x=(a.x+b.x)/2;m.position.z=(a.z+b.z)/2;m.rotation.z=Math.atan2(d.x,-d.z)*-1;return m};
+ line(new V3(.25,0,-.25),U1.clone().multiplyScalar(84)); line(new V3(-.25,0,-.25),U3.clone().multiplyScalar(84));
+ const rect=(cx,cz,w,d)=>{const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;line(new V3(x0,0,z0),new V3(x1,0,z0),.06);line(new V3(x0,0,z1),new V3(x1,0,z1),.06);line(new V3(x0,0,z0),new V3(x0,0,z1),.06);line(new V3(x1,0,z0),new V3(x1,0,z1),.06)};
+ rect(-.82,.05,.9,2.1); rect(.82,.05,.9,2.1);
+ [COACH3,COACH1].forEach(p=>rect(p.x,p.z,1.2,3));
+ const ring=flat(new THREE.RingGeometry(2.4,2.48,56),chalk,.03); ring.position.z=-15.24;
+ // plate, rubber, bases
+ const ps=new THREE.Shape(); ps.moveTo(-.216,0); ps.lineTo(.216,0); ps.lineTo(.216,-.216); ps.lineTo(0,-.432); ps.lineTo(-.216,-.216); ps.closePath();
+ flat(new THREE.ShapeGeometry(ps),lam('#fbfaf5'),.035);
+ const rub=new THREE.Mesh(new THREE.BoxGeometry(.61,.04,.15),lam('#fbfaf5')); rub.position.set(0,.02,-15.24); scene.add(rub);
+ const bg=new THREE.BoxGeometry(.38,.08,.38), bm=lam('#fbfaf5');
+ ['B1','B2','B3'].forEach(k=>{const m=new THREE.Mesh(bg,bm);m.position.copy(BASE[k]);m.position.y=.04;m.rotation.y=Math.PI/4;scene.add(m)});
+ const db=new THREE.Mesh(bg,lam('#ef7d22')); db.position.copy(BASE.B1).addScaledVector(N1,.4); db.position.y=.04; db.rotation.y=Math.PI/4; scene.add(db);
+}
+/* fences, poles, backstop */
+{
+ const fm=lam('#1f4a2c',{side:THREE.DoubleSide});
+ const f=new THREE.Mesh(new THREE.CylinderGeometry(84.2,84.2,1.9,120,1,true,Math.PI*.75-.03,Math.PI*.5+.06),fm); f.position.y=.95; scene.add(f);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(84.25,84.25,.14,120,1,true,Math.PI*.75-.03,Math.PI*.5+.06),lam('#f2d12b',{side:THREE.DoubleSide})); cap.position.y=1.95; scene.add(cap);
+ const pg=new THREE.CylinderGeometry(.12,.12,11,8), pm=lam('#f2d12b');
+ [U1,U3].forEach(u=>{const p=new THREE.Mesh(pg,pm);p.position.copy(u).multiplyScalar(84.4);p.position.y=5.5;scene.add(p)});
+ const ct=ctex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='rgba(70,76,80,1)';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(w,h);c.moveTo(w,0);c.lineTo(0,h);c.stroke()},[46,8]);
+ const bs=new THREE.Mesh(new THREE.CylinderGeometry(8.5,8.5,4.4,40,1,true,-1.25,2.5),new THREE.MeshLambertMaterial({map:ct,transparent:true,alphaTest:.3,side:THREE.DoubleSide})); bs.position.y=2.2; scene.add(bs);
+ const post=new THREE.CylinderGeometry(.05,.05,4.5,6), postM=lam('#3c4246');
+ for(let a=-1.25;a<=1.26;a+=.5){const p=new THREE.Mesh(post,postM);p.position.set(8.5*Math.sin(a),2.25,8.5*Math.cos(a));scene.add(p)}
+ // light towers
+ const tg=new THREE.CylinderGeometry(.22,.32,20,8), tm=lam('#8c949a'), lb=new THREE.BoxGeometry(4,2,.6), lbm=lam('#e9eef0');
+ [pol(-55,98),pol(55,98),pol(-112,40),pol(112,40)].forEach(p=>{const t=new THREE.Mesh(tg,tm);t.position.copy(p);t.position.y=10;scene.add(t);const b=new THREE.Mesh(lb,lbm);b.position.copy(p);b.position.y=20.5;b.lookAt(0,20.5,-20);scene.add(b)});
+}
+/* dugouts, stands, trees */
+{
+ const wall=lam('#2d3a33'), roof=lam('#1b4d8c'), bench=lam('#8a5a32');
+ [[U3,N3,-Math.PI*.25],[U1,N1,Math.PI*.25]].forEach(([u,n,ry])=>{
+  const g=new THREE.Group(); g.position.copy(u).multiplyScalar(11).addScaledVector(n,8.4); g.rotation.y=ry;
+  const back=new THREE.Mesh(new THREE.BoxGeometry(9,2.4,.3),wall); back.position.set(0,1.2,1.4); g.add(back);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(9.4,.2,3.2),roof); top.position.set(0,2.5,0); g.add(top);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(8,.45,.5),bench); b.position.set(0,.25,.9); g.add(b);
+  scene.add(g);
+  const st=new THREE.Group(); st.position.copy(u).multiplyScalar(25).addScaledVector(n,15); st.rotation.y=ry;
+  const sm=lam('#a7b0b5');
+  for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(16,.5,1.2),sm);s.position.set(0,.25+i*.5,i*1.2);st.add(s)}
+  const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.8,.35),lam('#ffffff'),48); const m4=new THREE.Matrix4(), col=new THREE.Color();
+  const pal=['#c8312b','#2257c4','#f6f4ec','#e6c229','#2b2b2b','#7a4dc0','#3f9a5a','#e07a2f'];
+  for(let i=0;i<48;i++){const row=i%4, x=-7.3+Math.floor(i/4)*1.3+rnd()*.4; m4.makeTranslation(x,.5+row*.5+.4,row*1.2); crowd.setMatrixAt(i,m4); crowd.setColorAt(i,col.set(pal[(rnd()*pal.length)|0]))}
+  st.add(crowd); scene.add(st);
+ });
+ const N=80, tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.5,4,6).translate(0,2,0),lam('#5a3d26'),N), lv=new THREE.InstancedMesh(new THREE.ConeGeometry(3.4,9,7).translate(0,8,0),lam('#ffffff'),N);
+ const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), sc=new V3(), col=new THREE.Color();
+ for(let i=0;i<N;i++){const a=-110+rnd()*220, r=100+rnd()*80, s=.8+rnd()*.8; const p=pol(a,r); sc.set(s,s*(.9+rnd()*.4),s); m4.compose(p,q,sc); tr.setMatrixAt(i,m4); lv.setMatrixAt(i,m4); lv.setColorAt(i,col.setHSL(.3+rnd()*.06,.45,.22+rnd()*.1))}
+ scene.add(tr,lv);
+}
+/* scoreboard */
+const board={};
+{
+ const g=new THREE.Group(); const p=pol(-27,104); g.position.copy(p); g.rotation.y=Math.atan2(-p.x,-p.z);
+ const post=new THREE.BoxGeometry(.5,7,.5), pm=lam('#4d5459');
+ [-6,6].forEach(x=>{const m=new THREE.Mesh(post,pm);m.position.set(x,3.5,-.4);g.add(m)});
+ const box=new THREE.Mesh(new THREE.BoxGeometry(16.6,7.6,.8),lam('#173326')); box.position.set(0,10.6,-.6); g.add(box);
+ board.cv=document.createElement('canvas'); board.cv.width=1024; board.cv.height=448;
+ board.tex=new THREE.CanvasTexture(board.cv); board.tex.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(16,7),new THREE.MeshBasicMaterial({map:board.tex,fog:false})); face.position.set(0,10.6,-.18); g.add(face);
+ scene.add(g);
+}
+
+/* ---------------- people ---------------- */
+const PG={leg:new THREE.CapsuleGeometry(.085,.62,4,8).translate(0,-.395,0),torso:new THREE.CapsuleGeometry(.19,.36,4,10),arm:new THREE.CapsuleGeometry(.06,.48,4,8).translate(0,-.3,0),
+ hand:new THREE.SphereGeometry(.055,8,6),head:new THREE.SphereGeometry(.12,14,10),cap:new THREE.SphereGeometry(.128,14,7,0,Math.PI*2,0,Math.PI/2),brim:new THREE.BoxGeometry(.2,.02,.12),
+ glove:new THREE.SphereGeometry(.085,10,8),bat:new THREE.CylinderGeometry(.034,.017,.86,8).rotateX(Math.PI/2).translate(0,0,.5),blob:new THREE.CircleGeometry(.5,20).rotateX(-Math.PI/2)};
+const blobTex=ctex(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
+const blobM=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const SKIN=['#e2b48f','#c99470','#a8754f','#d8a27c'].map(c=>lam(c));
+const TEAM={def:{shirt:lam('#c8312b'),pants:lam('#efece4'),cap:lam('#9e1f1a')},off:{shirt:lam('#2257c4'),pants:lam('#8f969e'),cap:lam('#16264a')},ump:{shirt:lam('#1f2a36'),pants:lam('#59606a'),cap:lam('#111821')}};
+const gloveM=lam('#6b3d1f'), batM=lam('#b9c2c9');
+const ghostM=new THREE.MeshBasicMaterial({color:'#ffe14d',transparent:true,opacity:.6,depthWrite:false});
+let skinI=0;
+function makePerson(team,o={}){
+ const gh=team==='ghost', T=gh?null:TEAM[team], sk=gh?ghostM:SKIN[(skinI++)%4];
+ const M={shirt:gh?ghostM:T.shirt,pants:gh?ghostM:T.pants,cap:gh?ghostM:T.cap};
+ const g=new THREE.Group();
+ const legL=new THREE.Mesh(PG.leg,M.pants); legL.position.set(.1,.93,0); const legR=legL.clone(); legR.position.x=-.1;
+ const torso=new THREE.Mesh(PG.torso,M.shirt); torso.position.y=1.3;
+ const arm=(x)=>{const p=new THREE.Group();p.position.set(x,1.5,0);p.add(new THREE.Mesh(PG.arm,M.shirt));const h=new THREE.Mesh(PG.hand,sk);h.position.y=-.62;p.add(h);return p};
+ const armL=arm(.26), armR=arm(-.26);
+ const head=new THREE.Mesh(PG.head,sk); head.position.y=1.74;
+ const cap=new THREE.Mesh(PG.cap,M.cap); cap.position.y=1.755;
+ const brim=new THREE.Mesh(PG.brim,M.cap); brim.position.set(0,1.77,.13);
+ g.add(legL,legR,torso,armL,armR,head,cap,brim);
+ let glove=null; if(o.glove){glove=new THREE.Mesh(PG.glove,gloveM);glove.position.set(0,-.64,.05);glove.scale.set(1,1.15,.7);armL.add(glove)}
+ if(!gh){const b=new THREE.Mesh(PG.blob,blobM);b.position.y=.04;g.add(b)}
+ let bat=null,swing=null; if(o.bat){swing=new THREE.Group();swing.position.set(0,1.28,.12);const sub=new THREE.Group();sub.name='sub';swing.add(sub);bat=new THREE.Mesh(PG.bat,batM);sub.add(bat);g.add(swing)}
+ return {g,legL,legR,armL,armR,glove,bat,swing,phase:rnd()*6,team};
+}
+const actors={};
+function addActor(k,team,o){const a=makePerson(team,o);a.key=k;scene.add(a.g);actors[k]=a;return a}
+FIELDERS.forEach(k=>addActor(k,'def',{glove:true}));
+addActor('bat','off',{bat:true}); addActor('c3','off'); addActor('c1','off'); addActor('ump','ump');
+['m1','m2','m3'].forEach(k=>addActor(k,'off'));
+DUG.forEach((p,i)=>addActor('d'+i,'off'));
+const ghost=addActor('ghost','ghost');
+const droppedBat=new THREE.Mesh(PG.bat,batM); droppedBat.rotation.set(Math.PI/2,0,.6); droppedBat.position.set(-.6,.04,.7); droppedBat.visible=false; scene.add(droppedBat);
+function labelSprite(text,bg,fg,w=256,h=96){const t=ctex(w,h,(c)=>{c.fillStyle=bg;rr(c,4,4,w-8,h-8,24);c.fill();c.fillStyle=fg;c.font=FH(700,h*.58);c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h/2+3)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=6;return s}
+let ghostLabel=null;
+function makeGhostLabel(){if(ghostLabel){ghost.g.remove(ghostLabel);ghostLabel.material.map.dispose()}ghostLabel=labelSprite(tx(S.you),'#ffe14d','#10261d');ghostLabel.scale.set(.7,.26,1);ghostLabel.position.y=2.25;ghost.g.add(ghostLabel)}
+
+/* ball */
+const ballM=new THREE.Mesh(new THREE.SphereGeometry(.07,14,10),new THREE.MeshBasicMaterial({color:'#e9ff3a'})); scene.add(ballM);
+const glowT=ctex(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,200,.9)');g.addColorStop(.35,'rgba(240,255,120,.35)');g.addColorStop(1,'rgba(240,255,120,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.set(.7,.7,1); ballM.add(glow);
+const ballSh=new THREE.Mesh(PG.blob,blobM); ballSh.scale.setScalar(.35); scene.add(ballSh);
+
+/* ---------------- canvas drawing helpers ---------------- */
+const ACC='#e6f24a', INK='#f6f4ec', MUTED='rgba(246,244,236,.76)', PANEL='rgba(11,48,36,.95)', BTN='#1c5b45', DARK='#10261d', GOOD='#35d07f', BAD='#ff6b5b', BLUE='#5b8cff';
+function FH(w,px){return `${w} ${px}px "Barlow Condensed","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`}
+function FB(w,px){return `${w} ${px}px Barlow,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`}
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const TOK=/[㐀-鿿豈-﫿][　-〿！-／：-？「-』]*|[　-〿＀-￯「-』]+|[^\s　-〿㐀-鿿豈-﫿＀-￯]+|\s+|./gu;
+function wrap(c,text,maxW){const out=[];for(const para of String(text).split('\n')){const toks=para.match(TOK)||[''];let line='';for(const tk of toks){const test=line+tk;if(c.measureText(test).width>maxW&&line.trim()){out.push(line.trimEnd());line=tk.trimStart()}else line=test}out.push(line.trimEnd())}return out}
+function para(c,text,x,y,maxW,lh,align='left'){const L=wrap(c,text,maxW);c.textAlign=align;c.textBaseline='top';for(const l of L){c.fillText(l,align==='center'?x+maxW/2:x,y);y+=lh}return y}
+function measure(c,text,maxW,lh){return wrap(c,text,maxW).length*lh}
+function icon(c,type,x,y,s,col){c.save();c.translate(x,y);c.scale(s/100,s/100);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=12;c.lineCap='round';c.lineJoin='round';c.beginPath();
+ if(type==='run'){c.moveTo(10,50);c.lineTo(86,50);c.moveTo(60,24);c.lineTo(88,50);c.lineTo(60,76);c.stroke()}
+ else if(type==='go'){c.moveTo(14,20);c.lineTo(44,50);c.lineTo(14,80);c.moveTo(50,20);c.lineTo(80,50);c.lineTo(50,80);c.stroke()}
+ else if(type==='stop'){for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const px=50+42*Math.cos(a),py=50+42*Math.sin(a);i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.stroke();c.beginPath();c.moveTo(32,50);c.lineTo(68,50);c.stroke()}
+ else if(type==='tag'){c.arc(50,52,30,-.25*Math.PI,1.25*Math.PI);c.stroke();c.beginPath();c.moveTo(29,30);c.lineTo(27,8);c.moveTo(29,30);c.lineTo(8,34);c.stroke()}
+ else if(type==='half'){c.moveTo(10,50);c.lineTo(50,50);c.stroke();c.beginPath();c.moveTo(56,24);c.lineTo(56,76);c.stroke();c.setLineDash([6,12]);c.lineWidth=8;c.beginPath();c.moveTo(68,50);c.lineTo(92,50);c.stroke();c.setLineDash([])}
+ else if(type==='freeze'){c.rect(24,18,16,64);c.rect(60,18,16,64);c.fill()}
+ else if(type.startsWith('base')){const P=[[50,90],[90,50],[50,10],[10,50]][+type[4]];c.lineWidth=8;c.moveTo(50,90);c.lineTo(90,50);c.lineTo(50,10);c.lineTo(10,50);c.closePath();c.stroke();c.beginPath();c.arc(P[0],P[1],15,0,Math.PI*2);c.fill()}
+ else if(type==='check'){c.moveTo(18,52);c.lineTo(42,76);c.lineTo(84,26);c.stroke()}
+ else if(type==='cross'){c.moveTo(24,24);c.lineTo(76,76);c.moveTo(76,24);c.lineTo(24,76);c.stroke()}
+ else if(type==='clock'){c.arc(50,50,38,0,Math.PI*2);c.moveTo(50,50);c.lineTo(50,24);c.moveTo(50,50);c.lineTo(68,60);c.stroke()}
+ c.restore()}
+function star(c,x,y,r,on){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.45:r;const px=x+rr2*Math.cos(a),py=y+rr2*Math.sin(a);i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fillStyle=on?ACC:'rgba(255,255,255,.14)';c.fill()}
+function bg(c,W,H){c.fillStyle=PANEL;rr(c,3,3,W-6,H-6,30);c.fill();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=3;c.stroke()}
+function btn(c,p,id,x,y,w,h,label,o={}){p.btns.push({id,x,y,w,h});const hov=p.hover===id;
+ c.fillStyle=o.pri?(hov?'#ffffff':ACC):(hov?ACC:BTN);rr(c,x,y,w,h,18);c.fill();
+ if(!o.pri&&!hov){c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=2;c.stroke()}
+ c.fillStyle=(o.pri||hov)?DARK:INK;c.font=FH(700,o.size||40);c.textAlign='center';c.textBaseline='middle';
+ let lx=x+w/2; if(o.badge){const bw=46;lx+=bw*.4;c.save();c.globalAlpha=.85;c.beginPath();c.arc(x+38,y+h/2,22,0,Math.PI*2);c.fillStyle=(o.pri||hov)?DARK:INK;c.fill();c.fillStyle=(o.pri||hov)?ACC:DARK;c.font=FH(700,26);c.fillText(o.badge,x+38,y+h/2+1);c.restore();c.fillStyle=(o.pri||hov)?DARK:INK;c.font=FH(700,o.size||40)}
+ c.fillText(label,lx,y+h/2+2)}
+function diamond(c,cx,cy,r,sc){
+ c.save();c.fillStyle='#2f7d46';c.beginPath();c.moveTo(cx,cy+r*1.12);c.lineTo(cx+r*1.12,cy);c.lineTo(cx,cy-r*1.12);c.lineTo(cx-r*1.12,cy);c.closePath();c.fill();
+ c.fillStyle='rgba(205,125,72,.9)';c.beginPath();c.moveTo(cx,cy+r*.98);c.lineTo(cx+r*.98,cy);c.lineTo(cx,cy-r*.98);c.lineTo(cx-r*.98,cy);c.closePath();c.fill();
+ c.fillStyle='#2f7d46';c.beginPath();c.moveTo(cx,cy+r*.72);c.lineTo(cx+r*.72,cy);c.lineTo(cx,cy-r*.72);c.lineTo(cx-r*.72,cy);c.closePath();c.fill();
+ c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=4;c.beginPath();c.moveTo(cx,cy+r);c.lineTo(cx+r,cy);c.lineTo(cx,cy-r);c.lineTo(cx-r,cy);c.closePath();c.stroke();
+ const P={B0:[cx,cy+r],B1:[cx+r,cy],B2:[cx,cy-r],B3:[cx-r,cy]};
+ c.fillStyle='#fff';for(const k of ['B1','B2','B3']){const [x,y]=P[k];c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillRect(-12,-12,24,24);c.restore()}
+ c.beginPath();c.moveTo(cx-12,cy+r-6);c.lineTo(cx+12,cy+r-6);c.lineTo(cx+12,cy+r+4);c.lineTo(cx,cy+r+14);c.lineTo(cx-12,cy+r+4);c.closePath();c.fill();
+ c.fillStyle=BLUE;c.beginPath();c.arc(cx-30,cy+r+2,15,0,Math.PI*2);c.fill();
+ for(const b of sc.on){const [x,y]=P[b];const me=b===sc.you;c.beginPath();c.arc(x,y,me?32:24,0,Math.PI*2);c.fillStyle=me?ACC:BLUE;c.fill();c.lineWidth=4;c.strokeStyle=DARK;c.stroke();
+  if(me){c.fillStyle=DARK;c.font=FH(700,lang==='zh'?28:24);c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.you),x,y+1)}}
+ if(sc.def&&sc.hit){const k=r/DG,w=pol(sc.hit.at[0],sc.hit.at[1]);const x=cx+w.x*k,y=Math.max(cy-r*1.12,cy+r+w.z*k);c.beginPath();c.arc(x,y,32,0,Math.PI*2);c.fillStyle=ACC;c.fill();c.lineWidth=4;c.strokeStyle=DARK;c.stroke();c.fillStyle=DARK;c.font=FH(700,lang==='zh'?28:24);c.textAlign='center';c.textBaseline='middle';c.fillText(tx(S.you),x,y+1)}
+ c.restore()}
+function outsRow(c,x,y,outs){c.fillStyle=MUTED;c.font=FH(700,30);c.textAlign='left';c.textBaseline='middle';c.fillText(tx(S.outs),x,y);const w=c.measureText(tx(S.outs)).width;for(let i=0;i<3;i++){c.beginPath();c.arc(x+w+34+i*44,y,15,0,Math.PI*2);c.fillStyle=i<outs?'#ff5a3c':'rgba(255,255,255,.16)';c.fill()}}
+
+/* ---------------- 3D panels ---------------- */
+class Panel{
+ constructor(w,h){this.cv=document.createElement('canvas');this.ctx=this.cv.getContext('2d');this.mat=new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false});this.mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),this.mat);this.mesh.renderOrder=20;this.mesh.userData.panel=this;this.mesh.visible=false;this.btns=[];this.hover=null;this.draw=()=>{};this.setSize(w,h)}
+ setSize(w,h){if(this.w===w&&this.h===h)return;this.w=w;this.h=h;const ppm=1100;this.cv.width=Math.round(w*ppm);this.cv.height=Math.round(h*ppm);this.u=ppm/1000;this.mesh.geometry.dispose();this.mesh.geometry=new THREE.PlaneGeometry(w,h);if(this.tex)this.tex.dispose();this.tex=new THREE.CanvasTexture(this.cv);this.tex.colorSpace=THREE.SRGBColorSpace;this.tex.anisotropy=4;this.mat.map=this.tex;this.mat.needsUpdate=true;if(this.mesh.visible)this.render()}
+ render(){const c=this.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.cv.width,this.cv.height);c.setTransform(this.u,0,0,this.u,0,0);this.btns=[];this.draw(c,this,this.w*1000,this.h*1000);this.tex.needsUpdate=true}
+ hit(uv){const x=uv.x*this.w*1000,y=(1-uv.y)*this.h*1000;return this.btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||null}
+}
+const menuP=new Panel(1.2,1.16), cardP=new Panel(1.2,.9), choiceP=new Panel(1.2,.38);
+const PANELS=[menuP,cardP,choiceP];
+const uiRoot=new THREE.Group(); camera.add(uiRoot); PANELS.forEach(p=>uiRoot.add(p.mesh));
+const barGeo=new THREE.PlaneGeometry(1,1).translate(.5,0,0);
+const timerBar=new THREE.Mesh(barGeo,new THREE.MeshBasicMaterial({color:ACC,depthTest:false,depthWrite:false,transparent:true,fog:false})); timerBar.renderOrder=21; choiceP.mesh.add(timerBar);
+function placeTimer(){const p=choiceP;timerBar.position.set(-p.w/2+.04,p.h/2-.018,.001);timerBar.scale.set(p.w-.08,.012,1)}
+let vrMode=false;
+const badge=i=>vrMode?['A','B','X','Y'][i]:String(i+1);
+
+/* state */
+let state='menu', lesson=null, cur=null, play=null, gt=-3, prevGt=-3, tScale=1, decT=0, choiceHideAt=0, cardMode=null;
+
+
+menuP.draw=(c,p,W,H)=>{bg(c,W,H);const pad=48;let y=46;
+ c.fillStyle=INK;c.font=FH(700,74);c.textAlign='left';c.textBaseline='top';c.fillText(tx(S.title),pad,y);y+=84;
+ c.font=FB(400,28);c.fillStyle=MUTED;y=para(c,tx(S.sub),pad,y,W-pad*2,36)+16;
+ const bottomH=96, gap=12, NL=LESSONS.length, rowH=(H-y-bottomH-36-gap*(NL-1))/NL;
+ LESSONS.forEach((L,i)=>{const id='L'+i,hov=p.hover===id;p.btns.push({id,x:pad,y,w:W-pad*2,h:rowH});
+  c.fillStyle=hov?ACC:BTN;rr(c,pad,y,W-pad*2,rowH,18);c.fill();
+  c.beginPath();c.arc(pad+46,y+rowH/2,26,0,Math.PI*2);c.fillStyle=hov?DARK:ACC;c.fill();c.fillStyle=hov?ACC:DARK;c.font=FH(700,32);c.textAlign='center';c.textBaseline='middle';c.fillText(String(i+1),pad+46,y+rowH/2+1);
+  const b=best[i];const right=b?`${b.ok}/${b.n}`:'';c.font=FH(700,34);const rw=right?c.measureText(right).width+40:20;
+  if(right){c.fillStyle=hov?DARK:ACC;c.textAlign='right';c.fillText(right,W-pad-24,y+rowH/2)}
+  const tw=W-pad*2-100-rw,nar=W<1000;c.textAlign='left';c.textBaseline='top';
+  c.font=FH(700,nar?34:36);const tl=wrap(c,tx(L.t),tw).slice(0,nar?2:1);c.font=FB(400,nar?24:23);let dl=wrap(c,tx(L.d),tw);
+  const room=Math.max(1,Math.floor((rowH-16-tl.length*(nar?37:40))/(nar?29:28)));if(dl.length>room){dl=dl.slice(0,room);dl[room-1]+='…'}
+  let ty=y+(rowH-(tl.length*(nar?37:40)+dl.length*(nar?29:28)))/2;c.fillStyle=hov?DARK:INK;c.font=FH(700,nar?34:36);for(const l of tl){c.fillText(l,pad+90,ty);ty+=nar?37:40}
+  c.font=FB(400,nar?24:23);c.fillStyle=hov?'rgba(16,38,29,.85)':MUTED;for(const l of dl){c.fillText(l,pad+90,ty);ty+=nar?29:28}
+  y+=rowH+gap});
+ const by=H-bottomH-30, bw=(W-pad*2-20)/2;
+ btn(c,p,'check',pad,by,bw,bottomH-10,tx(S.check),{size:34});
+ btn(c,p,'lang',pad+bw+20,by,bw,bottomH-10,tx(S.langBtn),{size:34});
+};
+cardP.draw=(c,p,W,H)=>{bg(c,W,H);const f=CARD[cardMode];if(f)f(c,p,W,H)};
+const pad=50;
+function cardButtons(c,p,W,H,list){const bh=92,by=H-bh-38,g=20;const bw=(W-pad*2-g*(list.length-1))/list.length;list.forEach((b,i)=>btn(c,p,b[0],pad+i*(bw+g),by,bw,bh,b[1],{pri:b[2],badge:b[2]&&vrMode?'A':null,size:W<1000?34:38}));return by}
+function heading(c,text,y,W,size=56,col=INK){c.fillStyle=col;c.font=FH(700,size);c.textAlign='left';c.textBaseline='top';const L=wrap(c,text,W-pad*2);L.forEach((l,i)=>c.fillText(l,pad,y+i*size*1.05));return y+L.length*size*1.05}
+function ruleList(c,items,y,W,maxY){let fs=30;for(;fs>=22;fs-=2){let h=0;c.font=FB(400,fs);for(const [a,b] of items){h+=fs*1.35+measure(c,tx(b),W-pad*2-40,fs*1.32)+fs*.7}if(y+h<=maxY)break}
+ for(const [a,b] of items){c.fillStyle=ACC;c.fillRect(pad,y+fs*.4,14,14);c.font=FH(700,fs*1.3);c.textAlign='left';c.textBaseline='top';c.fillText(tx(a),pad+36,y);y+=fs*1.35;c.fillStyle=MUTED;c.font=FB(400,fs);y=para(c,tx(b),pad+36,y,W-pad*2-40,fs*1.32)+fs*.7}return y}
+function sitShort(sc){const o=lang==='zh'?['無人出局','一出局','兩出局'][sc.outs]:['0 outs','1 out','2 outs'][sc.outs];if(sc.def)return `${tx(POSN[sc.hit.f])}・${o}`;return lang==='zh'?`${tx(BN[sc.you])}・${o}`:`${BN[sc.you].en} base · ${o}`}
+function sitLine(sc){if(sc.def){const on=sc.on;if(lang==='zh')return `你是${tx(POSN[sc.hit.f])}，${['無人出局','一出局','兩出局'][sc.outs]}，${on.length?on.map(b=>tx(BN[b])).join('、')+'有跑者':'壘上無人'}。`;return `You're the ${POSN[sc.hit.f].en}. ${['No outs','1 out','2 outs'][sc.outs]}. ${on.length?'Runners on '+on.map(b=>BN[b].en).join(' and '):'Bases empty'}.`}
+ const others=sc.on.filter(b=>b!==sc.you);
+ if(lang==='zh'){let s=`你在${tx(BN[sc.you])}，${['無人出局','一出局','兩出局'][sc.outs]}`;if(others.length)s+=`，${others.map(b=>tx(BN[b])).join('、')}有跑者`;return s+'。'}
+ let s=`You're on ${BN[sc.you].en}. ${['No outs','1 out','2 outs'][sc.outs]}.`;if(others.length)s+=` Teammate on ${others.map(b=>BN[b].en).join(' and ')}.`;return s}
+const playOf=(i,n)=>lang==='zh'?`第 ${i} / ${n} 球`:`Play ${i} of ${n}`;
+const CARD={
+ rules(c,p,W,H){const L=LESSONS[lesson.i];let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';c.fillText(lang==='zh'?`第 ${lesson.i+1} 課`:`Lesson ${lesson.i+1}`,pad,y);y+=42;
+  y=heading(c,tx(L.t),y,W,54)+22;const by=cardButtons(c,p,W,H,[['menu',tx(S.back)],['start',tx(S.start),true]]);ruleList(c,L.rules,y,W,by-20)},
+ check(c,p,W,H){let y=48;y=heading(c,tx(S.checkT),y,W,56)+22;const by=cardButtons(c,p,W,H,[['menu',tx(S.back),true]]);ruleList(c,CHECK,y,W,by-20)},
+ sit(c,p,W,H){const sc=cur.sc,n=lesson.list.length;let y=40;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';c.fillText(`${tx(LESSONS[lesson.i].t)} · ${playOf(lesson.idx+1,n)}`,pad,y);y+=50;
+  const by=cardButtons(c,p,W,H,[['play',tx(S.play),true]]);const narrow=W<1000;
+  if(narrow){const r=Math.min(170,(by-y)*.28);diamond(c,W/2,y+r+24,r,sc);y+=r*2+70;outsRow(c,pad,y,sc.outs);y+=46;c.fillStyle=INK;c.font=FH(700,46);y=para(c,sitLine(sc),pad,y,W-pad*2,50)+14;
+   const h=LESSONS[lesson.i].hint;if(h){c.fillStyle=MUTED;c.font=FB(400,30);para(c,tx(h),pad,y,W-pad*2,40)}}
+  else{const r=Math.min(205,(by-y-60)/2.35);diamond(c,pad+r+28,y+(by-y)/2-10,r,sc);const x=pad+r*2+120,tw=W-x-pad;let ty=y+10;c.fillStyle=INK;c.font=FH(700,54);ty=para(c,sitLine(sc),x,ty,tw,58)+20;outsRow(c,x,ty+18,sc.outs);ty+=64;
+   const h=LESSONS[lesson.i].hint;if(h){c.fillStyle=ACC;c.font=FB(600,30);ty=para(c,tx(h),x,ty,tw,40)+18}
+   c.fillStyle=MUTED;c.font=FB(400,27);for(const q of (sc.def?DEFQ:sc.L===3?SITQ.slice(0,2).concat(SITQ.slice(3)):SITQ.slice(0,3))){if(ty>by-60)break;c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,ty+12,10,10);c.fillStyle=MUTED;ty=para(c,tx(q),x+24,ty,tw-24,36)+4}}},
+ result(c,p,W,H){const sc=cur.sc,ch=cur.choice,ok=ch===sc.ans;let y=30;
+  let col,ic,txt;if(cur.auto){col=ACC;ic='check';txt=`${tx(S.showing)}: ${tx(OPT[sc.ans].l)}`}else if(ch==='none'){col=BAD;ic='clock';txt=tx(S.slow)}else if(ok){col=GOOD;ic='check';txt=tx(S.right)}else{col=BAD;ic='cross';txt=tx(S.wrong)}
+  c.fillStyle=col;rr(c,pad-10,y,W-pad*2+20,104,20);c.fill();icon(c,ic,pad+12,y+18,68,DARK);c.fillStyle=DARK;c.font=FH(700,58);c.textAlign='left';c.textBaseline='middle';c.fillText(txt,pad+100,y+56);y+=128;
+  c.font=FB(600,30);c.textBaseline='top';c.fillStyle=INK;
+  if(!cur.auto){const yl=ch==='none'?(lang==='zh'?'時間內沒有決定':'No decision in time'):(lang==='zh'?`你選「${tx(OPT[ch].l)}」・${cur.rt.toFixed(1)} 秒`:`You chose ${tx(OPT[ch].l)} · ${cur.rt.toFixed(1)} s`);c.fillText(yl,pad,y);y+=42;
+   if(!ok){c.fillStyle=ACC;c.fillText(lang==='zh'?`正確判斷：${tx(OPT[sc.ans].l)}`:`Right call: ${tx(OPT[sc.ans].l)}`,pad,y);y+=42}}
+  const by=cardButtons(c,p,W,H,cur.auto?[['watch',tx(S.watchAgain)],['next',lesson.idx+1>=lesson.list.length?tx(S.finish):tx(S.next),true]]:[['watch',tx(S.watch)],['next',lesson.idx+1>=lesson.list.length?tx(S.finish):tx(S.next),true]]);
+  const wt=(!cur.auto&&!ok&&ch!=='none'&&sc.w&&sc.w[ch])?tx(sc.w[ch]):null;
+  let fs=31;for(;fs>=22;fs-=1.5){c.font=FB(400,fs);const h=fs*1.4+measure(c,tx(sc.why),W-pad*2,fs*1.34)+(wt?fs*2.2+measure(c,wt,W-pad*2,fs*1.34):0);if(y+14+h<=by-16)break}
+  y+=14;c.textAlign='left';c.textBaseline='top';c.fillStyle=ACC;c.font=FH(700,fs*1.15);c.fillText(tx(S.why),pad,y);y+=fs*1.4;c.fillStyle=INK;c.font=FB(400,fs);y=para(c,tx(sc.why),pad,y,W-pad*2,fs*1.34);
+  if(wt){y+=fs*.8;c.fillStyle=BAD;c.font=FH(700,fs*1.15);c.fillText(tx(S.would),pad,y);y+=fs*1.4;c.fillStyle=MUTED;c.font=FB(400,fs);para(c,wt,pad,y,W-pad*2,fs*1.34)}},
+ summary(c,p,W,H){const L=LESSONS[lesson.i],s=lesson.sum,test=!!L.test,last=lesson.i>=LESSONS.length-1,won=L.real&&s.ok===s.n;let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';c.fillText(tx(L.t),pad,y);y+=42;
+  const nar=W<1000;y=heading(c,tx(test?S.tdone:S.done),y,W,58)+16;c.fillStyle=INK;c.font=FH(700,nar?118:150);c.textBaseline='top';c.fillText(`${s.ok}/${s.n}`,pad,y);const sw=c.measureText(`${s.ok}/${s.n}`).width;
+  const st=s.ok===s.n?3:s.ok/s.n>=.8?2:s.ok/s.n>=.6?1:0;const sx=pad+sw+(nar?30:50);for(let i=0;i<3;i++)star(c,sx+(nar?26:30)+i*(nar?60:74),y+(nar?46:60),nar?26:32,i<st);
+  if(s.avg!=null){c.fillStyle=MUTED;c.font=FB(400,nar?24:28);c.fillText(`${tx(S.avg)}: ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,sx,y+(nar?86:108))}y+=nar?140:170;
+  const chips=lesson.results;const cw=Math.min(80,(W-pad*2)/chips.length-10);chips.forEach((r,i)=>{c.fillStyle=r.ok?GOOD:BAD;rr(c,pad+i*(cw+10),y,cw,22,8);c.fill()});y+=50;
+  const nx=!last?[['nextL',tx(S.nextL),true]]:[['menu',tx(S.menu),true]];const by=cardButtons(c,p,W,H,[['retry',tx(S.retry)],...(!last?[['menu',tx(S.menu)]]:[]),...nx]);
+  if(won){drawBlame(c,pad,y,W-pad*2,Math.min(by-24-y,340),s);return}
+  c.fillStyle=INK;c.font=FB(400,32);const msg=L.real?S.realMiss:test?(s.ok>=9?S.ready:S.review):(s.ok===s.n?S.perfect:S.good);para(c,tx(msg),pad,y,W-pad*2,42)},
+};
+function drawBlame(c,x,y,w,h,s){c.save();c.fillStyle='#f2c94c';rr(c,x,y,w,h,22);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+10,y+10,w-20,h-20,16);c.stroke();
+ let ty=y+28;c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,64);c.fillText(tx(S.card),x+32,ty);
+ c.font=FH(700,30);c.textAlign='right';c.fillText(`${tx(S.cardTot)} ${cards}`,x+w-32,ty+16);c.textAlign='left';ty+=80;
+ c.font=FB(600,32);ty=para(c,tx(S.cardRule),x+32,ty,w-64,40)+8;c.font=FB(400,26);ty=para(c,tx(S.cardNote),x+32,ty,w-64,34)+6;
+ if(s.cardAt&&ty<y+h-44)c.fillText(`${tx(S.cardAt)}${lang==='zh'?'：':': '}${s.cardAt}`,x+32,ty);c.restore()}
+choiceP.draw=(c,p,W,H)=>{bg(c,W,H);if(!cur)return;const sc=cur.sc;const head=cur.auto?`${tx(S.showing)}`:(lang==='zh'?`${sitShort(sc)}，${tx(S.yourCall)}`:`${sitShort(sc)}: ${tx(S.yourCall)}`);
+ c.fillStyle=ACC;c.font=FH(700,34);c.textAlign='left';c.textBaseline='top';c.fillText(head,pad-10,34);
+ const n=sc.opts.length,g=18,x0=pad-24,bw=(W-x0*2-g*(n-1))/n,top=86,bh=H-top-26;const narrow=bw<330;
+ sc.opts.forEach((o,i)=>{const id='o'+i,x=x0+i*(bw+g);p.btns.push({id,x,y:top,w:bw,h:bh});const hov=p.hover===id,sel=p.sel===o;
+  const fill=sel?(cur.auto?ACC:'#ffffff'):hov?ACC:BTN;c.fillStyle=fill;rr(c,x,top,bw,bh,20);c.fill();if(!hov&&!sel){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=2;c.stroke()}
+  const fg=(hov||sel)?DARK:INK;const isz=narrow?52:64;icon(c,OPT[o].ic,x+22,top+18,isz,fg);
+  c.beginPath();c.arc(x+bw-34,top+34,22,0,Math.PI*2);c.fillStyle=(hov||sel)?DARK:'rgba(255,255,255,.85)';c.fill();c.fillStyle=(hov||sel)?ACC:DARK;c.font=FH(700,26);c.textAlign='center';c.textBaseline='middle';c.fillText(badge(i),x+bw-34,top+35);
+  c.fillStyle=fg;c.textAlign='left';c.textBaseline='top';let fs=narrow?40:50;c.font=FH(700,fs);while(c.measureText(tx(OPT[o].l)).width>bw-40&&fs>26){fs-=2;c.font=FH(700,fs)}
+  c.fillText(tx(OPT[o].l),x+22,top+isz+30);c.font=FB(400,narrow?21:24);c.globalAlpha=.85;para(c,tx(OPT[o].s),x+22,top+isz+34+fs,bw-40,narrow?25:28);c.globalAlpha=1})};
+
+function showUI(o={}){menuP.mesh.visible=!!o.menu;cardMode=o.card||null;cardP.mesh.visible=!!o.card;choiceP.mesh.visible=!!o.choice;timerBar.visible=!!o.choice&&!cur?.auto;
+ if(o.menu)menuP.render();if(o.card)cardP.render();if(o.choice)choiceP.render();snapUI=true}
+function rerender(){PANELS.forEach(p=>{if(p.mesh.visible)p.render()});drawBoard();makeGhostLabel()}
+
+/* ---------------- scoreboard ---------------- */
+function drawBoard(){const c=board.cv.getContext('2d'),W=1024,H=448;c.fillStyle='#10241b';c.fillRect(0,0,W,H);c.strokeStyle='#e6f24a';c.lineWidth=8;c.strokeRect(10,10,W-20,H-20);
+ c.fillStyle=ACC;c.font=FH(700,74);c.textAlign='center';c.textBaseline='top';c.fillText(tx(S.title),W/2,34);
+ const sc=cur?.sc;c.font=FH(700,58);c.textAlign='left';c.fillStyle=INK;c.fillText(tx(S.outs).toUpperCase(),70,170);
+ for(let i=0;i<3;i++){c.beginPath();c.arc(330+i*90,200,30,0,Math.PI*2);c.fillStyle=sc&&i<sc.outs?'#ff5a3c':'#2a3a33';c.fill()}
+ if(lesson){const ok=lesson.results.filter(r=>r.ok).length;c.fillStyle=INK;c.textAlign='left';c.fillText(lang==='zh'?`第 ${Math.max(1,lesson.idx+1)} / ${lesson.list.length} 球`:`PLAY ${Math.max(1,lesson.idx+1)} / ${lesson.list.length}`,70,290);c.textAlign='right';c.fillStyle=ACC;c.fillText(lang==='zh'?`答對 ${ok}`:`RIGHT ${ok}`,W-70,290)}
+ else{c.fillStyle=MUTED;c.font=FH(600,48);c.textAlign='left';c.fillText(lang==='zh'?'選一堂課開始':'PICK A LESSON',70,290)}
+ board.tex.needsUpdate=true}
+
+/* ---------------- timeline ---------------- */
+class Track{
+ constructor(p){this.k=[{t:-1e9,p:p.clone()}]}
+ get end(){return this.k[this.k.length-1]}
+ wait(t){if(t>this.end.t)this.k.push({t,p:this.end.p.clone()});return this}
+ to(t,p){this.k.push({t:Math.max(t,this.end.t+.01),p:p.clone()});return this}
+ run(t0,p,v){this.wait(t0);const s=Math.max(t0,this.end.t);const d=this.end.p.distanceTo(p);const t1=s+Math.max(.01,d/v);this.k.push({t:t1,p:p.clone()});return t1}
+ at(t,o){const k=this.k;let i=k.length-1;if(t>=k[i].t){o.p.copy(k[i].p);o.v=0;return o}while(i>1&&k[i-1].t>t)i--;const a=k[i-1],b=k[i];const u=(t-a.t)/(b.t-a.t);o.p.copy(a.p).lerp(b.p,u);const d=a.p.distanceTo(b.p);o.v=d/(b.t-a.t);o.dx=b.p.x-a.p.x;o.dz=b.p.z-a.p.z;return o}
+}
+const arcF=(a,b,apex)=>{const h=apex-(a.y+b.y)/2;return u=>new V3(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+4*h*u*(1-u),a.z+(b.z-a.z)*u)};
+const groundF=(a,b,amp=.7)=>u=>{const s=1-Math.pow(1-u,1.5);const p=a.clone().lerp(b,s);p.y=.05+a.y*Math.pow(1-s,8)+amp*Math.pow(1-s,1.5)*Math.abs(Math.sin(Math.PI*3*s))+(b.y-.05)*Math.pow(s,6);return p};
+const bobF=g=>u=>g.clone().add(new V3(.25*Math.sin(u*Math.PI*2),.7*Math.sin(u*Math.PI),.15*Math.sin(u*Math.PI)));
+function recv(base,F){if(base==='B1')return F==='1B'?'P':'1B';if(base==='B2')return['2B','1B','RCF','RF'].includes(F)?'SS':'2B';if(base==='B3')return F==='3B'?'SS':'3B';return'C'}
+function forcedAt(b,on){if(b==='B1')return true;if(b==='B2')return on.includes('B1');if(b==='B3')return on.includes('B1')&&on.includes('B2');return false}
+function startPos(sc){if(sc.startAt)return BASE[sc.startAt[0]].clone().lerp(BASE[sc.startAt[1]],sc.startAt[2]);return sc.round?ROUND.clone():BASE[sc.you].clone()}
+function defCam(sc){const a=pol(sc.hit.at[0],sc.hit.at[1]);return a.addScaledVector(a.clone().normalize(),1.4)}
+function ghostTrack(sc,choice,tDec,v,tLand,tCatch){
+ const st=startPos(sc);let to=sc.to||[NEXT[sc.you]];if(choice==='stop')to=['B3'];
+ const def={run:{w:'now'},go:{w:'now'},stop:{w:'now'},take3:{w:'now'},stay2:{w:'now'},hold:{w:'never'},freeze:{w:'never'},tag:{w:'catch'},half:{half:1}}[choice]||{w:'never'};
+ const plan={...def,...((sc.gp&&sc.gp[choice])||{})};if(plan.to)to=plan.to;
+ const dir=BASE[to[0]].clone().sub(st).setY(0).normalize();const face=(sc.startAt?BASE[sc.startAt[1]].clone().sub(st):sc.round?BASE.B3.clone().sub(ROUND):BASE.B0.clone().sub(st)).setY(0).normalize();
+ const side=new V3(face.z,0,-face.x);if(side.dot(dir)<0)side.negate();const p0=st.clone().addScaledVector(side,.95);const g=new Track(p0);const arr={};let t=tDec+.12;
+ const legs=t0=>{for(const b of to){t0=g.run(t0,BASE[b],v);arr[b]=t0}return t0};
+ if(plan.half){const hp=st.clone().lerp(BASE[to[0]],.45);t=g.run(t,hp,v*.95);if(tLand!=null)legs(Math.max(t,tLand+.1));else if(tCatch!=null)g.run(Math.max(t,tCatch+.1),st,v*.9)}
+ else if(plan.w==='now')legs(t);
+ else if(plan.w==='catch')legs(Math.max(t,(tCatch??tLand??t)+.1));
+ else if(plan.w==='land')legs(Math.max(t,(tLand??tCatch??t)+.25));
+ return{g,arr}}
+function buildPlay(sc,choice,tDec){
+ const tr={},poses={},ev=[],ball=[];const pose=(k,t0,t1,type)=>(poses[k]||(poses[k]=[])).push({t0,t1,type});
+ FIELDERS.forEach(k=>tr[k]=new Track(FPOS[k]));tr.ump=new Track(UMP);tr.c3=new Track(COACH3);tr.c1=new Track(COACH1);DUG.forEach((p,i)=>tr['d'+i]=new Track(p));tr.bat=new Track(BATPOS);
+ ball.push({t0:-1e9,t1:-1.55,h:'P'});ball.push({t0:-1.55,t1:0,f:arcF(PITCH_FROM,CONTACT,3.4)});pose('P',-2.1,-1.5,'pitch');tr.P.wait(-1.4).to(-.9,pol(0,14.4));
+ ev.push({t:0,fn:()=>sfx.ping()});
+ const h=sc.hit,F=h.f,at=pol(h.at[0],h.at[1]),out=at.clone().normalize();let tField,fieldPos,tLand=null,tCatch=null;
+ if(h.k==='ground'){fieldPos=at.clone().addScaledVector(out,.35);tr[F].wait(.12).to(h.dur-.08,fieldPos);const gl=at.clone().setY(.42);ball.push({t0:0,t1:h.dur,f:groundF(CONTACT,gl,h.amp??.7)});tField=h.dur;
+  if(h.bob){ball.push({t0:h.dur,t1:h.dur+h.bob,f:bobF(gl)});tField+=h.bob}pose(F,h.dur-.3,h.dur+.15,'catchLow')}
+ else if(!h.drop){fieldPos=at.clone();tr[F].wait(.15).to(h.dur-.25,fieldPos);const gl=at.clone().addScaledVector(out,-.25).setY(h.k==='line'?1.5:2.05);ball.push({t0:0,t1:h.dur,f:arcF(CONTACT,gl,h.apex)});tField=tCatch=h.dur;pose(F,h.dur-.6,h.dur+.2,h.k==='line'?'catchMid':'catchHigh')}
+ else{const land=at.clone().setY(.05),pick=pol(h.roll[0],h.roll[1]);ball.push({t0:0,t1:h.dur,f:arcF(CONTACT,land,h.apex)});ball.push({t0:h.dur,t1:h.dur+h.rdur,f:groundF(land,pick.clone().setY(.4),.45)});
+  fieldPos=pick.clone().addScaledVector(pick.clone().normalize(),.4);tr[F].wait(.15).to(h.dur+h.rdur-.05,fieldPos);tField=h.dur+h.rdur;tLand=h.dur;pose(F,tField-.3,tField+.15,'catchLow');ev.push({t:h.dur,fn:()=>sfx.thud()})}
+ ev.push({t:tField,fn:()=>sfx.pop()});
+ const thrTo=(choice&&sc.alt&&sc.alt[choice]!==undefined)?sc.alt[choice]:sc.thr;let thr=null;
+ if(thrTo){const from=fieldPos.clone().setY(1.7);const tgt=BASE[thrTo].clone().addScaledVector(from.clone().sub(BASE[thrTo]).setY(0).normalize(),.45);const to=tgt.clone().setY(1.35);const dur=from.distanceTo(to)/THR_V;thr={R:recv(thrTo,F),base:thrTo,from,to,pos:tgt.setY(0),dur,t0:tField+.5};
+  if(sc.def&&isFinite(tDec))thr.t0=Math.max(thr.t0,tDec+.35);
+  if(sc.wild){const dir=BASE[thrTo].clone().sub(fieldPos).setY(0).normalize();const past=BASE[thrTo].clone().addScaledVector(dir,2.5).setY(.9);thr.to=past;thr.dur=from.distanceTo(past)/THR_V;thr.end=BASE[thrTo].clone().addScaledVector(dir,13).setY(.05)}}
+ const ok=choice&&choice!=='none';const spec=ok?(sc.call[choice]||[]):[];let gArr={};
+ if(ok&&!sc.def){let v=RUN_V,G=ghostTrack(sc,choice,tDec,v,tLand,tCatch);
+  if(thr)for(const [b,ty] of spec)if(b===thr.base&&(ty==='safe'||ty==='score')&&G.arr[b]!=null)thr.t0=Math.max(thr.t0,G.arr[b]+.45-thr.dur);
+  if(thr)for(const [b,ty] of spec)if(b===thr.base&&ty==='out'&&G.arr[b]!=null){const need=thr.t0+thr.dur+.35;for(let i=0;i<4&&G.arr[b]<need;i++){v*=Math.max(.3,(G.arr[b]-tDec)/(need-tDec));G=ghostTrack(sc,choice,tDec,v,tLand,tCatch)}}
+  tr.ghost=G.g;gArr=G.arr}
+ if(thr){tr[thr.R].run(.3,thr.pos,7);ball.push({t0:tField,t1:thr.t0,h:F});ball.push({t0:thr.t0,t1:thr.t0+thr.dur,f:arcF(thr.from,thr.to,Math.max(thr.from.y,thr.to.y)+.5+thr.dur*.9)});const ta=thr.t0+thr.dur;pose(F,thr.t0-.3,thr.t0+.1,'throw');
+  if(thr.end){const a0=thr.to.clone(),e0=thr.end.clone();ball.push({t0:ta,t1:ta+1,f:groundF(a0,e0,.3)});ball.push({t0:ta+1,t1:1e9,f:()=>e0.clone()});ev.push({t:ta,fn:()=>sfx.thud()})}
+  else{ball.push({t0:ta,t1:1e9,h:thr.R});pose(thr.R,ta-.35,ta+.3,'catchMid');ev.push({t:ta,fn:()=>sfx.pop()})}}
+ else ball.push({t0:tField,t1:1e9,h:F});
+ const bto=sc.batTo&&!Array.isArray(sc.batTo)?(sc.batTo[choice]||sc.batTo._):sc.batTo;let tb=.4;for(const b of (bto||['B1']))tb=tr.bat.run(tb,BASE[b].clone().add(new V3(b==='B1'?.45:0,0,0)),6);
+ for(const b of sc.on)if(b!==sc.you){const k='m'+b[1];tr[k]=new Track(BASE[b]);const rs=sc.run&&sc.run[b];if(rs){let t0=rs.t??.2;for(const nb of rs.to)t0=tr[k].run(t0,BASE[nb],rs.v||6.3)}else if(forcedAt(b,sc.on)||sc.outs===2)tr[k].run(.2,BASE[NEXT[b]],6.3)}
+ if(sc.blink!=null)ev.push({t:sc.blink,fn:()=>blink(()=>setRig(startPos(sc),BASE[sc.face||'B3']))});
+ const calls=[];for(const [b,ty,at] of spec){let t;if(at!=null)t=at;else if((ty==='safe'||ty==='score')&&gArr[b]!=null)t=gArr[b];else{t=tDec+.8;if(gArr[b]!=null)t=Math.max(t,gArr[b]);if(thr&&thr.base===b)t=Math.max(t,thr.t0+thr.dur)}calls.push({t:t+.2,b,ty,shown:false})}
+ let tEnd=Math.max(isFinite(tDec)?tDec+2.4:0,tField+1.2,thr?thr.t0+thr.dur+.8:0);if(isFinite(tDec))tEnd=Math.min(tEnd,tDec+6);
+ for(const c of calls)tEnd=Math.max(tEnd,c.t+1.5);
+ return{tr,poses,ev,ball,calls,tEnd,tDecide:sc.dec,tDec,tLand,tCatch,thr,gArr}}
+
+/* ---------------- world update ---------------- */
+const tmpS={p:new V3(),v:0,dx:0,dz:0},tmpV=new V3(),ballPos=new V3();
+const wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
+function coachSig(t){if(!cur||!cur.sc.coach)return'none';let s='none';for(const [t0,v] of cur.sc.coach)if(t>=t0)s=v;return s}
+function gloveWorld(k,out){const a=actors[k];if(a.glove)return a.glove.getWorldPosition(out);return out.copy(a.g.position).setY(1.2)}
+function getBall(t,out){for(const s of play.ball)if(t>=s.t0&&t<s.t1){if(s.h)return gloveWorld(s.h,out);return out.copy(s.f((t-s.t0)/(s.t1-s.t0)))}const l=play.ball[play.ball.length-1];return l.h?gloveWorld(l.h,out):out.copy(l.f(1))}
+function animate(a,v,dt,t){a.phase+=v*dt*1.9;const s=Math.min(v/5.5,1),sw=Math.sin(a.phase)*.9*s;
+ a.legL.rotation.x=sw;a.legR.rotation.x=-sw;a.armL.rotation.set(-sw*.9,0,.1);a.armR.rotation.set(sw*.9,0,-.1);
+ const ps=play.poses[a.key];if(ps)for(const q of ps)if(t>=q.t0&&t<=q.t1){const u=(t-q.t0)/(q.t1-q.t0);
+  if(q.type==='catchHigh')a.armL.rotation.set(-Math.PI*.92,0,.15);else if(q.type==='catchMid')a.armL.rotation.set(-1.4,0,.2);else if(q.type==='catchLow'){a.armL.rotation.set(-.7,0,.25);a.legL.rotation.x=-.35;a.legR.rotation.x=.2}
+  else if(q.type==='throw')a.armR.rotation.set(2.6-3.9*u*u,0,-.2);else if(q.type==='pitch')a.armR.rotation.set(1.3-2.6*u,0,-.05)}
+ if(a.key==='c3'){const sg=coachSig(t);if(sg==='go'){a.armL.rotation.set(-t*11%(Math.PI*2),0,.25);a.armR.rotation.set(0,0,-1.5)}else if(sg==='stop'){a.armL.rotation.set(0,0,2.85);a.armR.rotation.set(0,0,-2.85)}}}
+function updateWorld(t,dt){
+ getBall(t,ballPos);
+ for(const k in actors){const a=actors[k],tr=play.tr[k];
+  if(!tr){a.g.visible=false;continue}
+  a.g.visible=k==='ghost'?t>=play.tDec:true;if(!a.g.visible)continue;
+  tr.at(t,tmpS);a.g.position.copy(tmpS.p);let yaw;
+  if(tmpS.v>.3)yaw=Math.atan2(tmpS.dx,tmpS.dz);
+  else{let tg;if(k==='bat'&&t<.35)tg=tmpV.set(10,0,BATPOS.z);else if(FPOS[k]&&k!=='C')tg=t<0?BASE.B0:ballPos;else if(k==='C')tg=t<0.2?tmpV.set(0,0,-20):ballPos;else if(k==='c3')tg=cur&&(cur.sc.round||cur.sc.startAt)?startPos(cur.sc):BASE.B0;else if(k==='ump')tg=tmpV.set(0,0,-20);else if(k[0]==='d')tg=BASE.B2;else tg=BASE.B0;
+   yaw=Math.atan2(tg.x-a.g.position.x,tg.z-a.g.position.z)}
+  a.g.rotation.y+=wrapA(yaw-a.g.rotation.y)*Math.min(1,dt*10);
+  animate(a,tmpS.v,dt,t);
+  if(k==='bat'){const sw=a.swing,sub=sw.children[0];a.bat.visible=t<.35;droppedBat.visible=t>=.35;
+   if(t<-.22){sw.rotation.y=-1.9;sub.rotation.x=-.75}else if(t<.15){const u=(t+.22)/.37;sw.rotation.y=-1.9+4.4*u;sub.rotation.x=-.75*(1-u)}else{sw.rotation.y=2.5;sub.rotation.x=-.4}
+   if(t<.35){a.armL.rotation.set(-1.1,sw.rotation.y*.3,.3);a.armR.rotation.set(-1.1,sw.rotation.y*.3,-.3)}}}
+ if(cur&&cur.sc.def&&actors[cur.sc.hit.f])actors[cur.sc.hit.f].g.visible=false;ballM.position.copy(ballPos);ballSh.position.set(ballPos.x,.045,ballPos.z);ballSh.visible=ballPos.y>.15;}
+function processEvents(a,b){if(!play)return;for(const e of play.ev)if(e.t>a&&e.t<=b)e.fn()}
+
+/* calls (SAFE/OUT signs) */
+const callSprites=[];
+function spawnCall(c){const m=CALL[c.ty];const s=labelSprite(lang==='zh'?m.zh:m.en,m.c,'#ffffff',512,170);s.position.copy(BASE[c.b]).setY(3.4);s.userData.age=0;s.scale.set(.01,.01,1);scene.add(s);callSprites.push(s);sfx.ump(c.ty)}
+function clearCalls(){while(callSprites.length){const s=callSprites.pop();scene.remove(s);s.material.map.dispose();s.material.dispose()}}
+function updateCalls(dt){for(const s of callSprites){s.userData.age+=dt;const k=Math.min(1,s.userData.age/.25),e=1+.15*Math.sin(k*Math.PI);s.scale.set(4.2*k*e,1.4*k*e,1)}}
+
+/* ---------------- fade + rig ---------------- */
+const fadeM=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false}));fadeM.renderOrder=1000;camera.add(fadeM);
+const fade={a:0,dir:0,cb:null};
+function blink(cb){fade.dir=1;fade.cb=cb}
+function updateFade(dt){if(fade.dir===1){fade.a=Math.min(1,fade.a+dt*7);if(fade.a>=1){const f=fade.cb;fade.cb=null;fade.dir=-1;f&&f()}}else if(fade.dir===-1){fade.a=Math.max(0,fade.a-dt*4.5);if(fade.a<=0)fade.dir=0}fadeM.material.opacity=fade.a;fadeM.visible=fade.a>.001}
+const look={yaw:0,pitch:-.05};
+function applyLook(){if(!vrMode)camera.rotation.set(look.pitch,look.yaw,0,'YXZ')}
+function setRig(pos,target){rig.position.copy(pos);const d=target.clone().sub(pos);rig.rotation.y=Math.atan2(-d.x,-d.z);look.yaw=0;look.pitch=-.05;applyLook();snapUI=true}
+
+/* ---------------- flow ---------------- */
+function goMenu(){blink(()=>{lesson=null;cur=null;play=buildPlay(MENU_SC,null,Infinity);gt=prevGt=-3;clearCalls();setRig(MENU_POS,BASE.B2);state='menu';drawBoard();showUI({menu:true})})}
+function startLesson(i){const list=LESSONS[i].test?shuffle(SC.slice()).slice(0,10):SC.filter(s=>s.L===i);lesson={i,list,idx:-1,results:[]};state='rules';drawBoard();showUI({card:'rules'})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextPlay(){lesson.idx++;if(lesson.idx>=lesson.list.length)return finish();setupPlay(lesson.list[lesson.idx])}
+function setupPlay(sc,o={}){blink(()=>{cur={sc,auto:!!o.auto,choice:null,rt:null};play=buildPlay(sc,null,Infinity);clearCalls();setRig(sc.def?defCam(sc):BASE[sc.you].clone(),BASE.B0);drawBoard();choiceP.sel=null;
+ if(cur.auto){state='pitching';gt=prevGt=-2.6;showUI({})}else{gt=prevGt=-3;state='sit';showUI({card:'sit'})}})}
+function startPitch(){state='pitching';gt=prevGt=-2.6;showUI({})}
+function choose(opt,auto=false){if(state!=='deciding'&&!auto)return;cur.choice=opt;cur.rt=auto?null:decT;play=buildPlay(cur.sc,opt,gt);tScale=1;state='resolving';
+ if(!cur.auto&&lesson&&!lesson.results.some(r=>r.id===cur.sc.id))lesson.results.push({id:cur.sc.id,ok:opt===cur.sc.ans,rt:cur.rt});
+ if(opt!=='none'){choiceP.sel=opt;choiceP.hover=null;showUI({choice:true});timerBar.visible=false;sfx.click()}else showUI({});choiceHideAt=performance.now()+(auto?1800:900);drawBoard()}
+function finish(){state='summary';const r=lesson.results,n=r.length,ok=r.filter(x=>x.ok).length,rts=r.filter(x=>x.ok&&x.rt!=null).map(x=>x.rt);lesson.sum={n,ok,avg:rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:null};
+ if(LESSONS[lesson.i].real&&n>0&&ok===n){cards++;lesson.sum.cardAt=new Date().toLocaleString(lang==='zh'?'zh-TW':'en-US',{hour12:false})}
+ const b=best[lesson.i];if(!b||ok/n>b.ok/b.n)best[lesson.i]={ok,n};save();showUI({card:'summary'});sfx.good()}
+function act(id){sfx.init();
+ if(/^L\d$/.test(id))return startLesson(+id[1]);
+ if(/^o\d$/.test(id)){if(state==='deciding'){const o=cur.sc.opts[+id[1]];if(o)choose(o)}return}
+ switch(id){case'check':state='check';showUI({card:'check'});break;case'lang':setLang(lang==='zh'?'en':'zh');break;
+  case'menu':goMenu();break;case'start':nextPlay();break;case'play':startPitch();break;
+  case'next':nextPlay();break;case'watch':setupPlay(cur.sc,{auto:true});break;case'retry':startLesson(lesson.i);break;case'nextL':startLesson(Math.min(LESSONS.length-1,lesson.i+1));break}}
+function primary(){if(state==='sit')act('play');else if(state==='result')act('next');else if(state==='rules')act('start');else if(state==='summary')act(lesson.i<LESSONS.length-1?'nextL':'menu');else if(state==='check')act('menu');else if(state==='resolving'&&play)gt=Math.max(gt,play.tEnd)}
+function setLang(l){lang=l;save();applyLangHTML();rerender();loadFonts()}
+
+/* ---------------- sound ---------------- */
+const sfx={c:null,
+ init(){if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});return}try{const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createGain();this.m.gain.value=.7;this.m.connect(c.destination);
+  const b=this.buf=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=c.createGain();g.gain.value=.05;s.connect(f).connect(g).connect(this.m);s.start()}catch(e){this.c=null}},
+ n(freq,q,dur,gain,type='bandpass'){const c=this.c;if(!c)return;const s=c.createBufferSource();s.buffer=this.buf;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=c.createGain();const t=c.currentTime;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(this.m);s.start(t,Math.random()*.5);s.stop(t+dur+.05)},
+ o(freq,dur,gain,type='sine',dl=0){const c=this.c;if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+dl;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(this.m);o.start(t);o.stop(t+dur+.05)},
+ ping(){this.n(2600,1.2,.1,1.1);this.o(1850,.3,.22);this.o(3100,.14,.07,'triangle')},
+ pop(){this.n(700,.9,.08,.9,'lowpass')},thud(){this.n(180,1,.14,.7,'lowpass')},click(){this.o(1300,.05,.08,'square')},
+ good(){this.o(660,.2,.18,'triangle');this.o(880,.35,.18,'triangle',.12)},bad(){this.o(185,.4,.13,'sawtooth');this.o(175,.4,.1,'square',.05)},
+ ump(ty){if(ty==='safe'||ty==='score')this.o(990,.18,.09,'triangle');else this.o(240,.25,.12,'square')}};
+
+/* ---------------- input ---------------- */
+const ray=new THREE.Raycaster();let snapUI=true,uiYaw=0,uiFollow=false,mouseHover=null;
+function pick(r){const ms=PANELS.filter(p=>p.mesh.visible).map(p=>p.mesh);if(!ms.length)return null;const h=r.intersectObjects(ms,false)[0];if(!h)return null;const p=h.object.userData.panel;return{p,b:p.hit(h.uv),d:h.distance,point:h.point}}
+function setHover(list){for(const p of PANELS){const f=list.find(x=>x&&x.p===p&&x.b);const id=f?f.b.id:null;if(p.hover!==id){p.hover=id;if(p.mesh.visible)p.render()}}}
+const cvs=renderer.domElement;let drag=null;const ndc=new THREE.Vector2();
+function rayFromEvent(e){const r=cvs.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);return ray}
+cvs.addEventListener('pointerdown',e=>{sfx.init();drag={x:e.clientX,y:e.clientY,yaw:look.yaw,pitch:look.pitch,moved:false};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){look.yaw=drag.yaw+dx*.0045;look.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy*.0045));applyLook()}}
+ if(e.pointerType==='mouse'&&!drag?.moved){mouseHover=pick(rayFromEvent(e));setHover([mouseHover]);cvs.style.cursor=mouseHover&&mouseHover.b?'pointer':'grab'}});
+cvs.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const h=pick(rayFromEvent(e));if(h&&h.b)act(h.b.id)}drag=null});
+cvs.addEventListener('pointercancel',()=>{drag=null});
+addEventListener('keydown',e=>{if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;sfx.init();const k=e.key;
+ if(state==='deciding'&&/^[1-4]$/.test(k)){const o=cur.sc.opts[+k-1];if(o)choose(o);return}
+ if(state==='menu'&&/^[1-9]$/.test(k)&&+k<=LESSONS.length){startLesson(+k-1);return}
+ if(k==='Enter'||k===' '){e.preventDefault();primary()}else if(k==='Escape'&&state!=='menu')goMenu();else if((k==='r'||k==='R')&&state==='result')act('watch');
+ else if(k.startsWith('Arrow')){const s=.12;if(k==='ArrowLeft')look.yaw+=s;if(k==='ArrowRight')look.yaw-=s;if(k==='ArrowUp')look.pitch=Math.min(1.2,look.pitch+s);if(k==='ArrowDown')look.pitch=Math.max(-1.2,look.pitch-s);applyLook()}});
+/* XR controllers */
+const lineGeo=new THREE.BufferGeometry().setFromPoints([new V3(0,0,0),new V3(0,0,-1)]);
+const ctrls=[0,1].map(i=>{const c=renderer.xr.getController(i);c.userData.src=null;
+ c.addEventListener('connected',e=>{c.userData.src=e.data});c.addEventListener('disconnected',()=>{c.userData.src=null});
+ c.addEventListener('select',()=>{sfx.init();const h=c.userData.hit;if(h&&h.b)act(h.b.id)});
+ const ln=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:ACC,transparent:true,opacity:.8}));ln.scale.z=3;c.add(ln);c.userData.line=ln;
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({color:ACC,depthTest:false}));dot.renderOrder=30;dot.visible=false;scene.add(dot);c.userData.dot=dot;
+ const grip=renderer.xr.getControllerGrip(i);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.022,.08,4,8).rotateX(Math.PI/2),lam('#2b2f33'));grip.add(body);rig.add(grip);
+ rig.add(c);return c});
+const prevPad={};
+function updateXRInput(){const hits=[];const m=new THREE.Matrix4();
+ for(const c of ctrls){const src=c.userData.src;c.userData.line.visible=!!src;if(!src){c.userData.hit=null;c.userData.dot.visible=false;continue}
+  c.updateMatrixWorld(true);m.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(m);
+  const h=pick(ray);c.userData.hit=h;hits.push(h);c.userData.line.scale.z=h?h.d:3;c.userData.dot.visible=!!h;if(h)c.userData.dot.position.copy(h.point)}
+ setHover(hits);
+ const s=renderer.xr.getSession();if(!s)return;for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;for(const bi of [4,5]){const key=src.handedness+bi,pr=!!(gp.buttons[bi]&&gp.buttons[bi].pressed);if(pr&&!prevPad[key])onPad(src.handedness,bi);prevPad[key]=pr}}}
+function onPad(hd,bi){sfx.init();if(state==='deciding'){const idx=hd==='left'?(bi===4?2:3):(bi===4?0:1);const o=cur.sc.opts[idx];if(o)choose(o)}else if(bi===4)primary()}
+
+/* ---------------- layout ---------------- */
+const eul=new THREE.Euler();
+function layout2D(){const port=camera.aspect<.85;
+ if(port){menuP.setSize(.7,1.36);cardP.setSize(.7,1.08);choiceP.setSize(.8,.44)}else{menuP.setSize(1.2,1.16);cardP.setSize(1.2,.9);choiceP.setSize(1.2,.38)}placeTimer();
+ const Dz=1.3,hh=Dz*Math.tan(camera.fov*DEG/2),hw=hh*camera.aspect;
+ for(const p of [menuP,cardP]){const s=Math.min(2*hw*.94/p.w,2*hh*(port?.8:.8)/p.h);p.mesh.scale.setScalar(s);p.mesh.position.set(0,-hh*.07,-Dz);p.mesh.rotation.set(0,0,0)}
+ const s=Math.min(2*hw*.96/choiceP.w,2*hh*(port?.3:.34)/choiceP.h);choiceP.mesh.scale.setScalar(s);choiceP.mesh.position.set(0,-hh+choiceP.h*s/2+hh*.04,-Dz);choiceP.mesh.rotation.set(0,0,0)}
+function layoutVR(){menuP.setSize(1.2,1.16);cardP.setSize(1.2,.9);choiceP.setSize(1.2,.38);placeTimer();
+ for(const p of [menuP,cardP]){p.mesh.scale.setScalar(1);p.mesh.position.set(0,-.1,-1.35);p.mesh.rotation.set(0,0,0)}choiceP.mesh.scale.setScalar(1);choiceP.mesh.position.set(0,-.5,-1.0);choiceP.mesh.rotation.set(-.45,0,0)}
+function onResize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.85?74:66;camera.updateProjectionMatrix();if(!vrMode)layout2D()}
+addEventListener('resize',onResize);
+function followUI(dt){if(!vrMode)return;eul.setFromQuaternion(camera.quaternion,'YXZ');const yaw=eul.y;
+ if(snapUI){uiYaw=yaw;snapUI=false}else{const d=wrapA(yaw-uiYaw);if(Math.abs(d)>.7)uiFollow=true;if(uiFollow){uiYaw+=d*Math.min(1,dt*5);if(Math.abs(d)<.05)uiFollow=false}}
+ uiRoot.position.lerp(camera.position,Math.min(1,dt*8));uiRoot.rotation.set(0,uiYaw,0)}
+renderer.xr.addEventListener('sessionstart',()=>{vrMode=true;camera.remove(uiRoot);rig.add(uiRoot);uiRoot.position.copy(camera.position);layoutVR();document.body.classList.add('vr');snapUI=true;rerender()});
+renderer.xr.addEventListener('sessionend',()=>{vrMode=false;rig.remove(uiRoot);camera.add(uiRoot);uiRoot.position.set(0,0,0);uiRoot.rotation.set(0,0,0);camera.position.set(0,1.65,0);applyLook();document.body.classList.remove('vr');onResize();rerender()});
+
+/* ---------------- HTML chrome ---------------- */
+function applyLangHTML(){document.documentElement.lang=lang==='zh'?'zh-Hant':'en';for(const el of document.querySelectorAll('[data-zh]')){if(el.dataset.en==null)el.dataset.en=el.textContent;el.textContent=lang==='zh'?el.dataset.zh:el.dataset.en}$('#lang').textContent=tx(S.langBtn);updateVRBtn()}
+let xrOK=false;
+function updateVRBtn(){const b=$('#vr');b.textContent=xrOK?tx(S.vrEnter):tx(S.vrNo);b.classList.toggle('off',!xrOK)}
+async function initVR(){try{xrOK=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr'))}catch(e){xrOK=false}updateVRBtn()}
+async function enterVR(){if(!xrOK){openSheet();return}sfx.init();try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});await renderer.xr.setSession(s)}catch(e){xrOK=false;updateVRBtn();openSheet()}}
+function openSheet(){$('#sheet').hidden=false;$('#close').focus()}
+function closeSheet(){$('#sheet').hidden=true;cvs.focus()}
+$('#vr').addEventListener('click',enterVR);$('#help').addEventListener('click',openSheet);$('#close').addEventListener('click',closeSheet);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('#lang').addEventListener('click',e=>{sfx.init();setLang(lang==='zh'?'en':'zh');e.currentTarget.blur()});
+cvs.tabIndex=0;cvs.setAttribute('aria-label','3D softball field');
+function allZh(){const out=[];const walk=o=>{if(!o)return;if(typeof o==='string')return;if(Array.isArray(o))return o.forEach(walk);if(typeof o==='object'){if(typeof o.zh==='string')out.push(o.zh);for(const k in o)if(k!=='zh')walk(o[k])}};walk([S,OPT,CALL,BN,POSN,DEFQ,LESSONS,CHECK,SC]);return out.join('')+'第球答對秒你選正確判斷時間內沒有決定課無人出局一兩你是壘上無人有跑者、：'}
+let fontsDone=false;
+function loadFonts(){if(!document.fonts)return;const zh=allZh();Promise.all(['700 40px "Barlow Condensed"','600 40px "Barlow Condensed"','400 30px Barlow','600 30px Barlow'].map(f=>document.fonts.load(f,'Ab1')).concat(lang==='zh'?['700 40px "Noto Sans TC"','500 30px "Noto Sans TC"'].map(f=>document.fonts.load(f,zh)):[])).then(()=>{fontsDone=true;rerender()}).catch(()=>{})}
+
+/* ---------------- loop ---------------- */
+const clock=new THREE.Clock();let dbgSpeed=1;
+let frameErr=0;
+function frame(){try{step()}catch(e){if(frameErr++<3)console.error(e)}renderer.render(scene,camera)}
+function step(){const dt=Math.min(clock.getDelta(),.05);
+ if(state==='pitching'||state==='deciding'||state==='resolving')gt+=dt*tScale*dbgSpeed;
+ updateWorld(gt,dt);processEvents(prevGt,gt);prevGt=gt;
+ if(state==='pitching'&&gt>=play.tDecide){if(cur.auto)choose(cur.sc.ans,true);else{state='deciding';tScale=lesson&&LESSONS[lesson.i].real?1:.15;decT=0;choiceP.sel=null;showUI({choice:true})}}
+ if(state==='deciding'){decT+=dt;const lim=(lesson&&LESSONS[lesson.i].lim)||6;timerBar.scale.x=Math.max(.0001,(choiceP.w-.08)*(1-decT/lim));timerBar.material.color.set(decT/lim>.7?'#ff6b5b':ACC);if(decT>=lim)choose('none')}
+ if(state==='resolving'){if(choiceP.mesh.visible&&performance.now()>choiceHideAt)choiceP.mesh.visible=false;for(const c of play.calls)if(!c.shown&&gt>=c.t){c.shown=true;spawnCall(c)}
+  if(gt>=play.tEnd){state='result';showUI({card:'result'});if(!cur.auto)(cur.choice===cur.sc.ans?sfx.good():sfx.bad())}}
+ updateCalls(dt);updateFade(dt);followUI(dt);if(vrMode)updateXRInput()}
+
+/* ---------------- boot ---------------- */
+const store={get(){try{return JSON.parse(localStorage.getItem('brIQ.v2'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('brIQ.v2',JSON.stringify(v))}catch(e){}}};
+function save(){store.set({lang,best,cards})}
+window.claude?.hot?.snapshot?.(()=>({lang,best,cards}));
+function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;lang=d.lang||s.lang||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en');
+ applyLangHTML();onResize();play=buildPlay(MENU_SC,null,Infinity);setRig(MENU_POS,BASE.B2);drawBoard();makeGhostLabel();state='menu';showUI({menu:true});
+ renderer.setAnimationLoop(frame);$('#load').hidden=true;initVR();loadFonts();
+ window.__br={speed:k=>{dbgSpeed=k},state:()=>state,cur:()=>cur&&cur.sc.id,act,primary,choose:o=>choose(o),audit(){const rows=[];for(const sc of SC)for(const o of sc.opts){const tD=sc.dec+.25;const P=buildPlay(sc,o,tD);rows.push({id:sc.id,o,ans:sc.ans===o,calls:P.calls.map(c=>c.b+':'+c.ty+'@'+c.t.toFixed(2)).join(' '),ghost:Object.entries(P.gArr).map(([b,t])=>b+'@'+t.toFixed(2)).join(' '),thr:P.thr?P.thr.base+'@'+(P.thr.t0+P.thr.dur).toFixed(2):'-',end:P.tEnd.toFixed(1)})}return rows}};
+}
+try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})}catch(e){const l=$('#load');l.hidden=false;l.textContent='Could not start: '+e.message;console.error(e)}
+}
+</script>
+</body>
+</html>
