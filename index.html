@@ -747,9 +747,26 @@ const fadeM=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),new THREE.MeshBasi
 const fade={a:0,dir:0,cb:null};
 function blink(cb){fade.dir=1;fade.cb=cb}
 function updateFade(dt){if(fade.dir===1){fade.a=Math.min(1,fade.a+dt*7);if(fade.a>=1){const f=fade.cb;fade.cb=null;fade.dir=-1;f&&f()}}else if(fade.dir===-1){fade.a=Math.max(0,fade.a-dt*4.5);if(fade.a<=0)fade.dir=0}fadeM.material.opacity=fade.a;fadeM.visible=fade.a>.001}
-const look={yaw:0,pitch:-.05};
+const look={yaw:0,pitch:-.05,manual:false};
 function applyLook(){if(!vrMode)camera.rotation.set(look.pitch,look.yaw,0,'YXZ')}
-function setRig(pos,target){rig.position.copy(pos);const d=target.clone().sub(pos);rig.rotation.y=Math.atan2(-d.x,-d.z);look.yaw=0;look.pitch=-.05;applyLook();snapUI=true}
+function setRig(pos,target){rig.position.copy(pos);const d=target.clone().sub(pos);rig.rotation.y=Math.atan2(-d.x,-d.z);look.yaw=0;look.pitch=-.05;look.manual=false;applyLook();snapUI=true}
+/* 手機／電腦鏡頭追球：打擊後像真人轉頭看球。球在畫面中間附近不動，快出框才轉。
+   球飛得越高，視野越廣（拉遠），同時看得到球和外野。
+   不追：VR（頭盔自己轉）、玩家拖曳過（仍會拉遠）、有三壘指導員手勢的情境（要練看指導員）、球就在自己手上時。 */
+const camW=new V3(),ballD=new V3();
+const baseFov=()=>camera.aspect<.85?74:66, ZOOM_MAX=26;
+function followBall(t,dt){
+ if(vrMode){uiRoot.scale.set(1,1,1);return}
+ let fovT=baseFov();
+ if(cur&&!cur.sc.coach&&t>=0){
+  camera.getWorldPosition(camW);ballD.copy(ballPos).sub(camW);const flat=Math.hypot(ballD.x,ballD.z);
+  if(flat>=3){const elev=Math.atan2(ballD.y,flat);fovT+=ZOOM_MAX*Math.max(0,Math.min(1,(elev-.2)/.5));
+   if(!look.manual){const halfV=camera.fov*DEG/2,halfH=Math.atan(Math.tan(halfV)*camera.aspect);
+    const dy=wrapA(Math.atan2(-ballD.x,-ballD.z)-rig.rotation.y-look.yaw),dp=elev-look.pitch;
+    const mY=halfH*.6,mP=halfV*.72,k=Math.min(1,dt*6);
+    look.yaw+=(dy-Math.max(-mY,Math.min(mY,dy)))*k;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+(dp-Math.max(-mP,Math.min(mP,dp)))*k));applyLook()}}}
+ if(Math.abs(fovT-camera.fov)>.01){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix();
+  const s=Math.tan(camera.fov*DEG/2)/Math.tan(baseFov()*DEG/2);uiRoot.scale.set(s,s,1)}}
 
 /* ---------------- flow ---------------- */
 function goMenu(){blink(()=>{lesson=null;cur=null;play=buildPlay(MENU_SC,null,Infinity);gt=prevGt=-3;clearCalls();setRig(MENU_POS,BASE.B2);state='menu';drawBoard();showUI({menu:true})})}
@@ -793,7 +810,7 @@ function setHover(list){for(const p of PANELS){const f=list.find(x=>x&&x.p===p&&
 const cvs=renderer.domElement;let drag=null;const ndc=new THREE.Vector2();
 function rayFromEvent(e){const r=cvs.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);return ray}
 cvs.addEventListener('pointerdown',e=>{sfx.init();drag={x:e.clientX,y:e.clientY,yaw:look.yaw,pitch:look.pitch,moved:false};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
-cvs.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){look.yaw=drag.yaw+dx*.0045;look.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy*.0045));applyLook()}}
+cvs.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){look.manual=true;look.yaw=drag.yaw+dx*.0045;look.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy*.0045));applyLook()}}
  if(e.pointerType==='mouse'&&!drag?.moved){mouseHover=pick(rayFromEvent(e));setHover([mouseHover]);cvs.style.cursor=mouseHover&&mouseHover.b?'pointer':'grab'}});
 cvs.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const h=pick(rayFromEvent(e));if(h&&h.b)act(h.b.id)}drag=null});
 cvs.addEventListener('pointercancel',()=>{drag=null});
@@ -801,7 +818,7 @@ addEventListener('keydown',e=>{if(!$('#sheet').hidden){if(e.key==='Escape')close
  if(state==='deciding'&&/^[1-4]$/.test(k)){const o=cur.sc.opts[+k-1];if(o)choose(o);return}
  if(state==='menu'&&/^[1-9]$/.test(k)&&+k<=LESSONS.length){startLesson(+k-1);return}
  if(k==='Enter'||k===' '){e.preventDefault();primary()}else if(k==='Escape'&&state!=='menu')goMenu();else if((k==='r'||k==='R')&&state==='result')act('watch');
- else if(k.startsWith('Arrow')){const s=.12;if(k==='ArrowLeft')look.yaw+=s;if(k==='ArrowRight')look.yaw-=s;if(k==='ArrowUp')look.pitch=Math.min(1.2,look.pitch+s);if(k==='ArrowDown')look.pitch=Math.max(-1.2,look.pitch-s);applyLook()}});
+ else if(k.startsWith('Arrow')){const s=.12;look.manual=true;if(k==='ArrowLeft')look.yaw+=s;if(k==='ArrowRight')look.yaw-=s;if(k==='ArrowUp')look.pitch=Math.min(1.2,look.pitch+s);if(k==='ArrowDown')look.pitch=Math.max(-1.2,look.pitch-s);applyLook()}});
 /* XR controllers */
 const lineGeo=new THREE.BufferGeometry().setFromPoints([new V3(0,0,0),new V3(0,0,-1)]);
 const ctrls=[0,1].map(i=>{const c=renderer.xr.getController(i);c.userData.src=null;
@@ -829,7 +846,7 @@ function layout2D(){const port=camera.aspect<.85;
  const s=Math.min(2*hw*.96/choiceP.w,2*hh*(port?.3:.34)/choiceP.h);choiceP.mesh.scale.setScalar(s);choiceP.mesh.position.set(0,-hh+choiceP.h*s/2+hh*.04,-Dz);choiceP.mesh.rotation.set(0,0,0)}
 function layoutVR(){menuP.setSize(1.2,1.16);cardP.setSize(1.2,.9);choiceP.setSize(1.2,.38);placeTimer();
  for(const p of [menuP,cardP]){p.mesh.scale.setScalar(1);p.mesh.position.set(0,-.1,-1.35);p.mesh.rotation.set(0,0,0)}choiceP.mesh.scale.setScalar(1);choiceP.mesh.position.set(0,-.5,-1.0);choiceP.mesh.rotation.set(-.45,0,0)}
-function onResize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.85?74:66;camera.updateProjectionMatrix();if(!vrMode)layout2D()}
+function onResize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=baseFov();camera.updateProjectionMatrix();uiRoot.scale.set(1,1,1);if(!vrMode)layout2D()}
 addEventListener('resize',onResize);
 function followUI(dt){if(!vrMode)return;eul.setFromQuaternion(camera.quaternion,'YXZ');const yaw=eul.y;
  if(snapUI){uiYaw=yaw;snapUI=false}else{const d=wrapA(yaw-uiYaw);if(Math.abs(d)>.7)uiFollow=true;if(uiFollow){uiYaw+=d*Math.min(1,dt*5);if(Math.abs(d)<.05)uiFollow=false}}
@@ -859,7 +876,7 @@ let frameErr=0;
 function frame(){try{step()}catch(e){if(frameErr++<3)console.error(e)}renderer.render(scene,camera)}
 function step(){const dt=Math.min(clock.getDelta(),.05);
  if(state==='pitching'||state==='deciding'||state==='resolving')gt+=dt*tScale*dbgSpeed;
- updateWorld(gt,dt);processEvents(prevGt,gt);prevGt=gt;
+ updateWorld(gt,dt);followBall(gt,dt);processEvents(prevGt,gt);prevGt=gt;
  if(state==='pitching'&&gt>=play.tDecide){if(cur.auto)choose(cur.sc.ans,true);else{state='deciding';tScale=lesson&&LESSONS[lesson.i].real?1:.15;decT=0;choiceP.sel=null;showUI({choice:true})}}
  if(state==='deciding'){decT+=dt;const lim=(lesson&&LESSONS[lesson.i].lim)||6;timerBar.scale.x=Math.max(.0001,(choiceP.w-.08)*(1-decT/lim));timerBar.material.color.set(decT/lim>.7?'#ff6b5b':ACC);if(decT>=lim)choose('none')}
  if(state==='resolving'){if(choiceP.mesh.visible&&performance.now()>choiceHideAt)choiceP.mesh.visible=false;for(const c of play.calls)if(!c.shown&&gt>=c.t){c.shown=true;spawnCall(c)}
