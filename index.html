@@ -978,7 +978,7 @@ function updateWorld(t,dt){
   {const dd=Math.hypot(a.g.position.x-rig.position.x,a.g.position.z-rig.position.z);if(k==='ghost'?dd<4:dd<(state==='pitching'||state==='deciding'||state==='resolving'?.9:2.3))a.g.visible=false} /* 隊友／野手走到鏡頭位置時也藏起來，不會一張大臉擋在卡片後面 */ /* 黃色「你」貼著鏡頭時會擋住整個畫面，離遠一點才顯示 */
   if(tmpS.v>.3)yaw=Math.atan2(tmpS.dx,tmpS.dz);
   else{let tg;if(k==='bat'&&t<.35)tg=tmpV.set(10,0,BATPOS.z);else if(FPOS[k]&&k!=='C')tg=t<0?BASE.B0:ballPos;else if(k==='C')tg=t<0.2?tmpV.set(0,0,-20):ballPos;else if(k==='c3')tg=cur&&(cur.sc.round||cur.sc.startAt)?startPos(cur.sc):BASE.B0;else if(k==='ump')tg=tmpV.set(0,0,-20);else if(k[0]==='d')tg=BASE.B2;else tg=BASE.B0;
-   yaw=Math.atan2(tg.x-a.g.position.x,tg.z-a.g.position.z)}
+   yaw=Math.hypot(tg.x-a.g.position.x,tg.z-a.g.position.z)<1.5?a.g.rotation.y:Math.atan2(tg.x-a.g.position.x,tg.z-a.g.position.z)} /* 球在自己手套裡時不追著看（否則會原地一直轉圈） */
   a.g.rotation.y+=wrapA(yaw-a.g.rotation.y)*Math.min(1,dt*10);
   animate(a,tmpS.v,dt,t);
   if(k==='bat'){const sw=a.swing,sub=sw.children[0];a.bat.visible=t<.35;droppedBat.visible=t>=.35;
