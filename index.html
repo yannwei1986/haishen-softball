@@ -89,7 +89,7 @@ window.addEventListener('error',e=>{if(window.__booted||(e.filename&&!e.filename
     </ol>
     <h3 data-zh="每一球之前，問自己">Before every pitch, ask</h3>
     <ol>
-      <li data-zh="幾出局？兩出局：任何擊球都直接跑。">How many outs? Two outs: run on contact, every ball.</li>
+      <li data-zh="幾出局？兩出局：擊出就跑（三壘遇投手滾地球：跑一半）。">How many outs? Two outs: run on contact (on 3rd with a grounder to the pitcher: halfway).</li>
       <li data-zh="我被迫進壘嗎？是：滾地球一定跑。">Am I forced? Yes: run on every ground ball.</li>
       <li data-zh="滾地球：在我前方就停，在我身後就跑。">Ground ball: in front of me, hold. Behind me, go.</li>
       <li data-zh="飛球：深遠回壘踩壘，短的跑一半，平飛或內野高飛定住。">Fly ball: deep, tag up. Shallow, halfway. Liner or infield pop, freeze.</li>
@@ -106,7 +106,7 @@ window.addEventListener('error',e=>{if(window.__booted||(e.filename&&!e.filename
       <li data-zh="按右上角的「進入 VR」。你會站在壘包上當跑者。">Press Enter VR at the top right. You'll be standing on a base as the runner.</li>
       <li data-zh="用任一手把指向按鈕、扣下扳機選擇，也可以直接按 A、B、X。">Point either controller at a button and pull the trigger, or press A, B or X.</li>
     </ol></div>
-    <p class="note" data-zh="以一般慢速壘球規則為準。盜壘、離壘與本壘衝刺線等規定，請依你們聯盟的地方規則調整。">Based on common slow-pitch rules. Check your league's local rules on stealing, leading off and the commitment line at home.</p>
+    <p class="note" data-zh="以中華民國慢速壘球規則為準，本壘有封殺線（4.5 米線）。盜壘、離壘、夾殺時封殺線算不算等規定，以大會規則為準。">Based on Taiwan slow-pitch rules, with a force-out line 4.5 m from home. Check your tournament rules on stealing, leading off and whether the force-out line counts in a rundown.</p>
     <div class="row"><button id="close" type="button" data-zh="關閉">Close</button></div>
   </div>
 </div>
@@ -191,7 +191,8 @@ const LESSONS=[
   rules:[
    [{en:'Forced means run',zh:'被迫進壘＝一定跑'},{en:'If every base behind you is filled (the batter counts), you must advance. Go hard at contact; there is nothing to read.',zh:'你身後每個壘都有人（打者也算），就必須進壘。擊出瞬間全力跑，不用判斷。'}],
    [{en:'Not forced? Find the ball',zh:'沒被迫？先看球'},{en:'Hit in front of you (pitcher, shortstop, 3rd base): hold. The fielder is between you and the next base.',zh:'球打在你前方（投手、游擊、三壘）：停。守備員就在你和下一個壘之間。'}],
-   [{en:'Behind you means go',zh:'球在身後＝跑'},{en:'Hit behind you (2nd base, 1st base side): advance. The throw goes to 1st.',zh:'球打在你身後（二壘手、一壘方向）：推進。對方會傳一壘。'}]]},
+   [{en:'Behind you means go',zh:'球在身後＝跑'},{en:'Hit behind you (2nd base, 1st base side): advance. The throw goes to 1st.',zh:'球打在你身後（二壘手、一壘方向）：推進。對方會傳一壘。'}],
+   [{en:'On 3rd? Mind the force-out line',zh:'在三壘？注意封殺線'},{en:'A short line sits 4.5 m from home. Cross it and the play at home is a force: the catcher just steps on the plate, and you cannot go back to 3rd. The throw home is easy, so play it safer than in baseball. Whether it counts in a rundown depends on the tournament; most keep it on the whole time.',zh:'離本壘 4.5 公尺有一條短線。跑者一過線，本壘就是封殺：捕手踩本壘就出局、不用觸殺，你也不能退回三壘。傳本壘很容易，所以三壘跑者要比棒球保守。夾殺時算不算依大會規則，多數大會全程有效。'}]]},
  {t:{en:'Fly balls and line drives',zh:'高飛球與平飛球'},d:{en:'Deep: tag up. Shallow: halfway. Line drive or pop-up: freeze.',zh:'深遠回壘踩壘、短飛跑一半、平飛與內野高飛定住。'},
   hint:{en:'Watch how deep the ball is hit.',zh:'注意球被打得多深。'},
   rules:[
@@ -199,12 +200,13 @@ const LESSONS=[
    [{en:'Deep fly: tag up',zh:'深遠高飛：回壘踩壘'},{en:'Stand on the bag, watch the catch, leave the instant it hits the glove.',zh:'站在壘包上看接球，球一進手套立刻起跑。'}],
    [{en:'Shallow fly: halfway',zh:'短高飛：跑一半'},{en:'Far enough to advance if it drops, close enough to get back if it is caught.',zh:'掉地可以推進，被接也來得及回壘。'}],
    [{en:'Line drive or infield pop: freeze',zh:'平飛球、內野高飛：定住'},{en:'They are caught most of the time. Do not move until the ball is through the infield.',zh:'大多會被接殺。球穿過內野前不要動。'}]]},
- {t:{en:'Two outs: run on contact',zh:'兩出局：擊出就跑'},d:{en:'Nothing to lose. Go on every batted ball.',zh:'沒有雙殺風險，任何擊球都直接跑。'},
+ {t:{en:'Two outs: run on contact',zh:'兩出局：擊出就跑'},d:{en:'Nothing to lose: go on contact. A grounder to the pitcher is the exception.',zh:'沒有雙殺風險，擊出就跑；投手滾地球是例外。'},
   hint:{en:'Count the outs first.',zh:'先數出局數。'},
   rules:[
    [{en:'Two outs means run on contact',zh:'兩出局＝擊出就跑'},{en:'Grounder, liner, fly or pop: go the moment the bat hits the ball.',zh:'滾地、平飛、高飛、內野高飛：球一被擊出就跑。'}],
    [{en:'Nothing to lose',zh:'沒有損失'},{en:'A catch or an out at 1st ends the inning anyway. There is no double play to avoid, so never tag up or wait.',zh:'被接殺或一壘刺殺都是換局，沒有雙殺風險，所以不要回壘、不要等。'}],
-   [{en:'Make them make the play',zh:'逼對方做出好守備'},{en:'Running hard turns a bobble or a slow throw into a run.',zh:'全力跑，對方一個漏接或慢傳就變成得分。'}]]},
+   [{en:'Make them make the play',zh:'逼對方做出好守備'},{en:'Running hard turns a bobble or a slow throw into a run.',zh:'全力跑，對方一個漏接或慢傳就變成得分。'}],
+   [{en:'Exception: grounder to the pitcher',zh:'例外：投手滾地球'},{en:'On 3rd? Go halfway and stop short of the force-out line. Make him throw to 1st, and run home the moment he lets go.',zh:'你在三壘時跑一半、停在封殺線前，逼投手傳一壘；他一出手你就衝本壘。'}]]},
  {t:{en:'Eyes on the coach',zh:'看三壘指導員'},d:{en:'Ball behind you? Don\'t look back. Read the coach.',zh:'球在身後？別回頭，看指導員手勢。'},
   hint:{en:'The ball will be behind you. You will be moved to your spot on the bases mid-run: find the coach.',zh:'球會在你身後。畫面會把你移到跑壘途中的位置：找三壘指導員。'},
   rules:[
@@ -237,7 +239,7 @@ const LESSONS=[
 const DEFQ=[{en:'How many outs?',zh:'幾出局？'},{en:'Where is the force?',zh:'哪裡是封殺？'},{en:'Where will I throw?',zh:'球來要傳哪裡？'}];
 const SITQ=[{en:'How many outs?',zh:'幾出局？'},{en:'Am I forced?',zh:'我被迫進壘嗎？'},{en:'Will it be in front of me or behind me?',zh:'球會在我前方還是身後？'},{en:'Where is the 3rd-base coach?',zh:'三壘指導員在哪裡？'}];
 const CHECK=[
- [{en:'How many outs?',zh:'幾出局？'},{en:'Two outs: run on contact, every ball.',zh:'兩出局：任何擊球都直接跑。'}],
+ [{en:'How many outs?',zh:'幾出局？'},{en:'Two outs: run on contact (on 3rd with a grounder to the pitcher: halfway).',zh:'兩出局：擊出就跑（三壘遇投手滾地球：跑一半）。'}],
  [{en:'Am I forced?',zh:'我被迫進壘嗎？'},{en:'Yes: run on every ground ball.',zh:'是：滾地球一定跑。'}],
  [{en:'Ground ball?',zh:'滾地球？'},{en:'In front of me: hold. Behind me: go.',zh:'在我前方：停。在我身後：跑。'}],
  [{en:'Fly ball?',zh:'飛球？'},{en:'Deep: tag up. Shallow: halfway. Liner or infield pop: freeze.',zh:'深遠：回壘踩壘。短：跑一半。平飛或內野高飛：定住。'}],
@@ -262,14 +264,14 @@ const SC=[
  why:{en:`Not forced, and the ball came right back to the pitcher, straight in front of you. Hold. He checks you, throws to 1st, and you are still on 3rd for the next batter.`,zh:`沒被迫，而且球直接回到投手手上，就在你正前方。停住。投手看你一眼再傳一壘，你還在三壘等下一棒。`},
  w:{run:{en:`The pitcher simply throws home and you are out by a mile.`,zh:`投手直接傳本壘，你會被遠遠地刺殺。`}}},
 {id:'g6',L:0,you:'B3',on:['B1','B3'],outs:0,hit:{k:'ground',f:'2B',at:[22,31],dur:1.2},thr:'B2',dec:.15,opts:['run','hold'],ans:'run',call:{run:[['B2','out'],['B0','score']],hold:[['B2','out']]},
- why:{en:`Runners on 1st and 3rd, nobody out, grounder to the right side. The second baseman goes to 2nd for the force and the double play, and nobody is watching you: run at contact and score. Even if they turn two there are only two outs, so your run counts.`,zh:`一三壘有人、無人出局，滾地球打到右半邊。二壘手傳二壘封殺、拚雙殺，根本顧不到你：擊出就跑，回本壘得分。就算對方雙殺成功也才兩出局，這分照算。`},
+ why:{en:`Runners on 1st and 3rd, nobody out, grounder to the right side: run at contact. Think of it as a trade. Even if they throw home and get you, your one out buys the batter and the runner from 1st, and someone still sits on 2nd in scoring position. Here the second baseman went to 2nd, so you scored.`,zh:`一三壘有人、無人出局，滾地球打到右半邊：擊出就跑。這是一筆交換：就算對方傳本壘封殺你，也是用你一個出局，換打者和一壘跑者都安全，二壘還有人在得點圈。這球二壘手選擇傳二壘，所以你回來得分。`},
  w:{hold:{en:`They took the force at 2nd and you are still standing on 3rd. A free run left on the bag.`,zh:`對方在二壘封殺，你還站在三壘。白白放掉一分。`}}},
 {id:'g7',L:0,you:'B2',on:['B1','B2','B3'],outs:0,hit:{k:'ground',f:'SS',at:[-14,29],dur:1.0},thr:'B2',dec:.15,opts:['run','hold'],ans:'run',alt:{hold:'B3'},call:{run:[['B2','out'],['B3','safe'],['B0','score',3.6]],hold:[['B3','out']]},
  why:{en:`Bases loaded: every runner is forced. The ball is right in front of you, which would normally mean hold, but forced beats everything. The shortstop flips to 2nd for the lead force, you are safe at 3rd and a run scores.`,zh:`滿壘：每個跑者都被迫進壘。球就在你正前方，平常要停，但被迫進壘優先於一切。游擊手傳二壘封殺，你安全上三壘，三壘跑者回來得分。`},
  w:{hold:{en:`You can't stay: your teammate is coming to 2nd. The shortstop throws to 3rd and forces you out, and the rally stalls.`,zh:`你不能留：隊友正跑向二壘。游擊手傳三壘就封殺你，整個攻勢卡住。`}}},
-{id:'g8',L:0,you:'B3',on:['B3'],outs:1,hit:{k:'ground',f:'2B',at:[26,30],dur:1.3},thr:'B1',dec:.15,opts:['run','hold'],ans:'run',call:{run:[['B1','out'],['B0','score']],hold:[['B1','out']]},
- why:{en:`Runner on 3rd, fewer than 2 outs, grounder to the right side. The second baseman is moving away from home and takes the easy out at 1st. Go at contact and you score standing up. Compare it with a ball hit back to the pitcher: that one you hold.`,zh:`三壘有人、兩出局前，滾地球打到右半邊。二壘手接球時身體背向本壘，只能傳一壘拿打者。擊出就跑，輕鬆回本壘得分。對照球打回投手的情況：那種要停。`},
- w:{hold:{en:`They take the out at 1st and you are still on 3rd, now with 2 outs. You gave back the easiest run in the game.`,zh:`對方在一壘拿到出局，你還在三壘，而且變成兩出局。全場最好拿的一分就這樣丟了。`}}},
+{id:'g8',L:0,you:'B3',on:['B3'],outs:1,hit:{k:'ground',f:'2B',at:[26,30],dur:1.3},thr:'B1',dec:.15,opts:['run','hold'],ans:'hold',alt:{run:'B0'},hesit:{run:.2},call:{run:[['B0','out']],hold:[['B1','out']]},
+ why:{en:`Runner on 3rd, one out, grounder to the second baseman. Slow-pitch has a force-out line 4.5 m from home: once you cross it, the play at home is a force. The catcher just steps on the plate, no tag needed. That makes the throw home easy, so a runner on 3rd plays it safer than in baseball. Hold, let them take the out at 1st, and wait for the next batter.`,zh:`三壘有人、一出局，滾地球打給二壘手。慢壘有「封殺線」：離本壘 4.5 公尺，跑者一過線，本壘就變成封殺，捕手拿球踩本壘就出局，不用觸殺。傳本壘變得很簡單，所以三壘跑者要比棒球保守。停住，讓對方拿一壘，你留在三壘等下一棒。`},
+ w:{run:{en:`The second baseman threw home. Once you crossed the force-out line, the catcher only had to step on the plate. You gave away a runner on 3rd for nothing.`,zh:`二壘手直接傳本壘。你一過封殺線，捕手只要踩本壘就封殺你，不用觸殺。白白送掉三壘這個得分機會。`}}},
 
 {id:'f1',L:1,you:'B3',on:['B3'],outs:1,hit:{k:'fly',f:'LCF',at:[-12,70],dur:4.2,apex:24},thr:'B0',dec:.6,opts:['tag','half','run'],ans:'tag',alt:{run:'B3'},call:{tag:[['B0','score']],run:[['B3','dp']]},
  why:{en:`Deep fly, fewer than 2 outs, you on 3rd: tag up. Stand on the bag, leave the moment it is caught, and you score on the sacrifice fly.`,zh:`深遠高飛、兩出局前、你在三壘：回壘踩壘。站在壘包上，球一被接住就起跑，靠高飛犧牲打回本壘得分。`},
@@ -296,6 +298,9 @@ const SC=[
 {id:'t2',L:2,you:'B3',on:['B3'],outs:2,hit:{k:'ground',f:'SS',at:[-15,31],dur:1.1,bob:1.3},thr:'B1',dec:.1,opts:['run','hold'],ans:'run',call:{run:[['B0','score'],['B1','safe']]},
  why:{en:`With two outs the defense only needs the batter at 1st, so "hold on a ball in front of you" no longer applies. Run at contact: the shortstop bobbled it and you score.`,zh:`兩出局時防守只要刺殺打者，所以「球在前方要停」不再適用。擊出就跑：游擊手漏接一下，你就得分了。`},
  w:{hold:{en:`Holding gains nothing with two outs. If they get the batter, you are stranded. Here they bobbled it, and you would have scored.`,zh:`兩出局時停住沒有好處。對方刺殺打者你就殘壘；這球漏接了，跑的話早就得分。`}}},
+{id:'t5',L:2,you:'B3',on:['B3'],outs:2,hit:{k:'ground',f:'P',at:[3,13.5],dur:.75,amp:.5},thr:'B1',dec:.12,wild:{half:1},hesit:{half:1.4},opts:['run','half'],ans:'half',alt:{run:'B0'},gp:{half:{w:'throw'}},call:{run:[['B0','out']],half:[['B1','safe',3.9],['B0','score']]},
+ why:{en:`Two outs usually means run on contact, with one slow-pitch exception: a grounder back to the pitcher. Charge home and he just turns and lobs it to the catcher. Past the force-out line that is a force, and the inning is over. Go halfway instead, stopping short of the line, and make him throw to 1st, a much harder throw. The moment he lets go, run home. A good throw ends the inning either way; an off-line one, like this, and you score.`,zh:`兩出局平常擊出就跑，但慢壘有個例外：投手滾地球。你一股腦衝本壘，投手轉身輕鬆拋給捕手，過了封殺線就是封殺，直接換局。改成跑一半、停在封殺線前，逼他傳比較遠、比較難的一壘；他一出手你就衝本壘。傳得好，反正都是換局；像這球傳歪了，你就得分。`},
+ w:{run:{en:`You charged home and the pitcher just lobbed it to the catcher. Past the force-out line it is a force: he steps on the plate and the inning is over without a single hard throw.`,zh:`你直接衝本壘，投手轉身輕輕拋給捕手。過了封殺線就是封殺，捕手踩本壘就換局，對方連一個難傳的球都不用傳。`}}},
 {id:'t3',L:2,you:'B1',on:['B1'],outs:2,hit:{k:'line',f:'RF',at:[25,52],dur:1.3,apex:3.4,drop:1,roll:[28,62],rdur:1.4},thr:'B3',dec:.06,to:['B2','B3'],gp:{freeze:{w:'land',to:['B2']}},opts:['run','freeze'],ans:'run',call:{run:[['B3','safe']],freeze:[['B2','safe']]},
  why:{en:`Normally you freeze on a line drive. With two outs a caught liner ends the inning anyway, so run at contact. That head start turns a single into first-to-third.`,zh:`平常遇到平飛球要定住。但兩出局時平飛球被接也是換局，所以擊出就跑。這個起步讓你一支安打就從一壘跑上三壘。`},
  w:{freeze:{en:`Freezing cost you a full second, so you had to stop at 2nd instead of reaching 3rd.`,zh:`定住讓你慢了整整一秒，只能停在二壘，到不了三壘。`}}},
@@ -341,7 +346,7 @@ const SC=[
  why:{en:`The runner on 2nd is not forced (nobody on 1st), so 3rd is not a force: you would need a tag, and he never left the bag. Look him back to 2nd, then take the out at 1st.`,zh:`二壘跑者沒有被迫進壘（一壘沒人），三壘不是封殺，要觸殺才算，而且他根本沒離開二壘。看他一眼把他定在二壘，再傳一壘拿打者。`},
  w:{th3:{en:`There is no force at 3rd and the runner never moved. The throw got nothing, and the batter reached 1st for free.`,zh:`三壘沒有封殺，跑者也沒動，這一傳什麼都拿不到，打者白白上了一壘。`}}},
 {id:'d8',L:4,def:1,on:['B3'],outs:1,hit:{k:'fly',f:'LF',at:[-28,36],dur:3.4,apex:17},run:{B3:{t:3.45,to:['B0'],v:6}},thr:'B0',dec:3.0,opts:['th0','th2'],ans:'th0',alt:{th2:'B2'},call:{th0:[['B0','dp']],th2:[['B0','score',6.75]]},
- why:{en:`A shallow fly: you are less than 40 m from home, and the runner cannot leave 3rd until you catch it. Throw home and the catcher tags him: double play. Only on a deep fly do you give up the run and throw to the infield.`,zh:`短高飛，你離本壘不到 40 公尺，三壘跑者要等你接到球才能起跑。直接傳本壘讓捕手觸殺他，就是雙殺。球打得深才放掉這分、傳回內野；打得淺就要抓他。`},
+ why:{en:`A shallow fly: you are less than 40 m from home, and the runner cannot leave 3rd until you catch it. Throw home: once he crosses the force-out line, the catcher just steps on the plate. Double play. Only on a deep fly do you give up the run and throw to the infield.`,zh:`短高飛，你離本壘不到 40 公尺，三壘跑者要等你接到球才能起跑。直接傳本壘：他一過封殺線，捕手踩本壘就封殺他，就是雙殺。球打得深才放掉這分、傳回內野；打得淺就要抓他。`},
  w:{th2:{en:`The batter was already out on the catch, so there was nobody to get at 2nd. The runner from 3rd walked home.`,zh:`打者已經被你接殺，二壘沒有人可以抓；三壘跑者輕鬆回本壘得分。`}}},
 {id:'d9',L:4,def:1,on:['B2'],outs:0,hit:{k:'line',f:'SS',at:[-13,29],dur:.45,apex:1.9},run:{B2:{t:.1,to:['B3'],v:6.3}},thr:'B2',dec:1.1,opts:['th2','th1'],ans:'th2',alt:{th1:'B1'},call:{th2:[['B2','dp']]},
  why:{en:`You caught the line drive, so the batter is out. The runner on 2nd took off on contact and never got back: after a catch he must retouch his base. Throw to 2nd before he returns: double play.`,zh:`你接到平飛球，打者已經出局。二壘跑者一擊出就往三壘跑，沒有回壘：球被接殺後，跑者必須回原壘重新踩壘。在他回來之前傳二壘，就是雙殺。`},
@@ -430,6 +435,7 @@ const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2
  line(new V3(.25,0,-.25),U1.clone().multiplyScalar(84)); line(new V3(-.25,0,-.25),U3.clone().multiplyScalar(84));
  const rect=(cx,cz,w,d)=>{const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;line(new V3(x0,0,z0),new V3(x1,0,z0),.06);line(new V3(x0,0,z1),new V3(x1,0,z1),.06);line(new V3(x0,0,z0),new V3(x0,0,z1),.06);line(new V3(x1,0,z0),new V3(x1,0,z1),.06)};
  rect(-.82,.05,.9,2.1); rect(.82,.05,.9,2.1);
+ {const p=U3.clone().multiplyScalar(4.5);line(p,p.clone().addScaledVector(N3,1),.08)} /* 封殺線（4.5 米線） */
  [COACH3,COACH1].forEach(p=>rect(p.x,p.z,1.2,3));
  const ring=flat(new THREE.RingGeometry(2.4,2.48,56),chalk,.03); ring.position.z=-15.24;
  // plate, rubber, bases
@@ -968,14 +974,14 @@ function recv(base,F){if(base==='B1')return F==='1B'?'P':'1B';if(base==='B2')ret
 function forcedAt(b,on){if(b==='B1')return true;if(b==='B2')return on.includes('B1');if(b==='B3')return on.includes('B1')&&on.includes('B2');return false}
 function startPos(sc){if(sc.startAt)return BASE[sc.startAt[0]].clone().lerp(BASE[sc.startAt[1]],sc.startAt[2]);return sc.round?ROUND.clone():BASE[sc.you].clone()}
 function defCam(sc){const a=pol(sc.hit.at[0],sc.hit.at[1]);return a.addScaledVector(a.clone().normalize(),1.4)}
-function ghostTrack(sc,choice,tDec,v,tLand,tCatch){
+function ghostTrack(sc,choice,tDec,v,tLand,tCatch,tThr){
  const st=startPos(sc);let to=sc.to||[NEXT[sc.you]];if(choice==='stop')to=['B3'];
  const def={run:{w:'now'},go:{w:'now'},stop:{w:'now'},take3:{w:'now'},stay2:{w:'now'},hold:{w:'never'},freeze:{w:'never'},tag:{w:'catch'},half:{half:1}}[choice]||{w:'never'};
  const plan={...def,...((sc.gp&&sc.gp[choice])||{})};if(plan.to)to=plan.to;
  const dir=BASE[to[0]].clone().sub(st).setY(0).normalize();const face=(sc.startAt?BASE[sc.startAt[1]].clone().sub(st):sc.round?BASE.B3.clone().sub(ROUND):BASE.B0.clone().sub(st)).setY(0).normalize();
  const side=new V3(face.z,0,-face.x);if(side.dot(dir)<0)side.negate();const p0=st.clone().addScaledVector(side,.95);const g=new Track(p0);const arr={};let t=tDec+.12;
  const legs=t0=>{for(const b of to){t0=g.run(t0,BASE[b],v);arr[b]=t0}return t0};
- if(plan.half){const hp=st.clone().lerp(BASE[to[0]],.45);t=g.run(t,hp,v*.95);if(tLand!=null)legs(Math.max(t,tLand+.1));else if(tCatch!=null)g.run(Math.max(t,tCatch+.1),st,v*.9)}
+ if(plan.half){const hp=st.clone().lerp(BASE[to[0]],.45);t=g.run(t,hp,v*.95);if(plan.w==='throw'&&tThr!=null)legs(Math.max(t,tThr+.1));else if(tLand!=null)legs(Math.max(t,tLand+.1));else if(tCatch!=null)g.run(Math.max(t,tCatch+.1),st,v*.9)}
  else if(plan.w==='now')legs(t);
  else if(plan.w==='catch')legs(Math.max(t,(tCatch??tLand??t)+.1));
  else if(plan.w==='land')legs(Math.max(t,(tLand??tCatch??t)+.25));
@@ -993,13 +999,13 @@ function buildPlay(sc,choice,tDec){
   fieldPos=pick.clone().addScaledVector(pick.clone().normalize(),.4);tr[F].wait(.15).to(h.dur+h.rdur-.05,fieldPos);tField=h.dur+h.rdur;tLand=h.dur;pose(F,tField-.3,tField+.15,'catchLow');ev.push({t:h.dur,fn:()=>{sfx.thud();spawnMark(false,land)}})}
  ev.push({t:tField,fn:()=>sfx.pop()});
  const thrTo=(choice&&sc.alt&&sc.alt[choice]!==undefined)?sc.alt[choice]:sc.thr;let thr=null;
- if(thrTo){const from=fieldPos.clone().setY(1.7);const tgt=BASE[thrTo].clone().addScaledVector(from.clone().sub(BASE[thrTo]).setY(0).normalize(),.45);const to=tgt.clone().setY(1.35);const dur=from.distanceTo(to)/THR_V;thr={R:recv(thrTo,F),base:thrTo,from,to,pos:tgt.setY(0),dur,t0:tField+.5};
+ if(thrTo){const from=fieldPos.clone().setY(1.7);const tgt=BASE[thrTo].clone().addScaledVector(from.clone().sub(BASE[thrTo]).setY(0).normalize(),.45);const to=tgt.clone().setY(1.35);const dur=from.distanceTo(to)/THR_V;thr={R:recv(thrTo,F),base:thrTo,from,to,pos:tgt.setY(0),dur,t0:tField+((sc.hesit&&sc.hesit[choice])||.5)};
   if(sc.def&&isFinite(tDec))thr.t0=Math.max(thr.t0,tDec+.35);
-  if(sc.wild){const dir=BASE[thrTo].clone().sub(fieldPos).setY(0).normalize();const past=BASE[thrTo].clone().addScaledVector(dir,2.5).setY(.9);thr.to=past;thr.dur=from.distanceTo(past)/THR_V;thr.end=BASE[thrTo].clone().addScaledVector(dir,13).setY(.05)}}
+  if(sc.wild&&(sc.wild===1||sc.wild[choice])){const dir=BASE[thrTo].clone().sub(fieldPos).setY(0).normalize();const past=BASE[thrTo].clone().addScaledVector(dir,2.5).setY(.9);thr.to=past;thr.dur=from.distanceTo(past)/THR_V;thr.end=BASE[thrTo].clone().addScaledVector(dir,13).setY(.05)}}
  const ok=choice&&choice!=='none';const spec=ok?(sc.call[choice]||[]):[];let gArr={};
- if(ok&&!sc.def){let v=RUN_V,G=ghostTrack(sc,choice,tDec,v,tLand,tCatch);
+ if(ok&&!sc.def){let v=RUN_V,G=ghostTrack(sc,choice,tDec,v,tLand,tCatch,thr&&thr.t0);
   if(thr)for(const [b,ty] of spec)if(b===thr.base&&(ty==='safe'||ty==='score')&&G.arr[b]!=null)thr.t0=Math.max(thr.t0,G.arr[b]+.45-thr.dur);
-  if(thr)for(const [b,ty] of spec)if(b===thr.base&&ty==='out'&&G.arr[b]!=null){const need=thr.t0+thr.dur+.35;for(let i=0;i<4&&G.arr[b]<need;i++){v*=Math.max(.3,(G.arr[b]-tDec)/(need-tDec));G=ghostTrack(sc,choice,tDec,v,tLand,tCatch)}}
+  if(thr)for(const [b,ty] of spec)if(b===thr.base&&ty==='out'&&G.arr[b]!=null){const need=thr.t0+thr.dur+.35;for(let i=0;i<4&&G.arr[b]<need;i++){v*=Math.max(.3,(G.arr[b]-tDec)/(need-tDec));G=ghostTrack(sc,choice,tDec,v,tLand,tCatch,thr&&thr.t0)}}
   tr.ghost=G.g;gArr=G.arr}
  if(thr){tr[thr.R].run(.3,thr.pos,7);ball.push({t0:tField,t1:thr.t0,h:F});ball.push({t0:thr.t0,t1:thr.t0+thr.dur,f:arcF(thr.from,thr.to,Math.max(thr.from.y,thr.to.y)+.5+thr.dur*.9)});const ta=thr.t0+thr.dur;pose(F,thr.t0-.3,thr.t0+.1,'throw');
   if(thr.end){const a0=thr.to.clone(),e0=thr.end.clone();ball.push({t0:ta,t1:ta+1,f:groundF(a0,e0,.3)});ball.push({t0:ta+1,t1:1e9,f:()=>e0.clone()});ev.push({t:ta,fn:()=>sfx.thud()})}
