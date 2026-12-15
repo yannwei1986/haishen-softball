@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>跑壘判斷力｜中山海神隊</title>
+<title>中山海神隊｜跑壘判斷力</title>
 <meta name="description" content="中山海神隊慢速壘球跑壘與守備觀念訓練：看懂局勢，做對決定。手機、電腦、VR 都能玩。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="跑壘判斷力｜中山海神隊">
+<meta property="og:title" content="中山海神隊｜跑壘判斷力">
 <meta property="og:description" content="7 堂跑壘與守備短課，實戰速度測驗十題全對拿嫁禍卡。手機、電腦、VR 都能玩。">
 <link rel="modulepreload" href="vendor/three-0.160.0/three.module.min.js">
 <meta name="claude:search" content="A softball baserunning decision trainer in 3D and WebXR virtual reality. You stand on a base as the runner, watch the pitch and the hit, and choose run, hold, tag up, halfway or freeze before time runs out, then see the outcome and the rule behind it. Seven lessons cover force plays, fly balls, two-out running, reading the third-base coach, where to throw on defense and a game-speed test, in English or Traditional Chinese. Works with a mouse or touch, or with Meta Quest controllers in VR.">
@@ -56,7 +56,7 @@ window.addEventListener('error',e=>{if(window.__booted||(e.filename&&!e.filename
 <body>
 <div id="stage"></div>
 <header id="bar">
-  <div id="brand"><h1 data-zh="跑壘判斷力">Baserunning IQ</h1><p data-zh="壘球跑壘判斷訓練（VR／電腦／手機）">Softball baserunning trainer · VR, laptop or phone</p></div>
+  <div id="brand"><h1 data-zh="中山海神隊">Zhongshan Neptune</h1><p data-zh="跑壘判斷力・海神專屬訓練（VR／電腦／手機）">Baserunning IQ · team trainer · VR, laptop or phone</p></div>
   <div id="ctrls">
     <button id="back" type="button" data-zh="‹ 回選單" hidden>‹ Menu</button>
     <button id="lang" type="button">中文</button>
@@ -67,7 +67,7 @@ window.addEventListener('error',e=>{if(window.__booted||(e.filename&&!e.filename
 </header>
 <div id="sharebox" hidden><textarea id="shtx" readonly rows="4"></textarea><div><a id="shline" target="_blank" rel="noopener" data-zh="傳到 LINE">Send via LINE</a><button type="button" id="shcp" data-zh="複製文字">Copy</button><button type="button" id="shx" data-zh="關閉">Close</button></div></div><form id="namebox" hidden><label for="nm" data-zh="嫁禍卡上要寫誰？（名字或背號，可留空）">Whose card is this? (name or number, optional)</label><input id="nm" maxlength="12" autocomplete="nickname" enterkeyhint="done"><div><button type="button" id="nmx" data-zh="取消">Cancel</button><button type="button" id="nmskip" data-zh="不寫，直接分享">Skip</button><button type="submit" id="nmok" data-zh="分享">Share</button></div></form>
 <div id="shot" hidden><img alt=""><p data-zh="長按圖片 → 儲存或分享到 LINE 群組">Long-press the image to save or share it</p><div class="row"><a id="shsave" download="blame-card.png" data-zh="儲存圖片">Save image</a><button type="button" data-zh="關閉">Close</button></div></div>
-<div id="load">Loading the field…<small>Three.js and fonts, about 1 MB</small></div>
+<div id="load">中山海神隊・球場準備中…<small>第一次載入約 1 MB</small></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
   <div class="in">
     <h2 id="sh-t" data-zh="怎麼玩">How to play</h2>
@@ -108,6 +108,7 @@ const V3=THREE.Vector3, DEG=Math.PI/180;
 /* ---------------- text ---------------- */
 let lang='en', best={}, cards=0, miss={}, holder='', days=[], got={}, wdays=[], lastCard=null;
 const tx=o=>o==null?'':(typeof o==='string'?o:(o[lang]??o.en));
+const TEAMN=()=>lang==='zh'?'中山海神隊':'Zhongshan Neptune';
 const S={
  title:{en:'Baserunning IQ',zh:'跑壘判斷力'},
  sub:{en:'Read the play, make the call. Short lessons for every runner and fielder on the team.',zh:'看懂局勢，做對決定。給每位跑者和守備員的短課。'},
@@ -418,6 +419,9 @@ const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2
  const fm=lam('#1f4a2c',{side:THREE.DoubleSide});
  const f=new THREE.Mesh(new THREE.CylinderGeometry(84.2,84.2,1.9,120,1,true,Math.PI*.75-.03,Math.PI*.5+.06),fm); f.position.y=.95; scene.add(f);
  const cap=new THREE.Mesh(new THREE.CylinderGeometry(84.25,84.25,.14,120,1,true,Math.PI*.75-.03,Math.PI*.5+.06),lam('#f2d12b',{side:THREE.DoubleSide})); cap.position.y=1.95; scene.add(cap);
+ /* 外野全壘打牆上兩面海神隊橫幅 */
+ {const bt=ctex(1024,128,(c,w,h)=>{c.fillStyle='#1d3461';c.fillRect(0,0,w,h);c.fillStyle='#f2a33a';c.fillRect(0,0,w,8);c.fillRect(0,h-8,w,8);c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';c.font='italic 900 84px "Arial Black",Arial,sans-serif';c.lineWidth=10;c.strokeStyle='#f2a33a';c.strokeText('NEPTUNE',w*.3,h/2+4);c.fillStyle='#ffffff';c.fillText('NEPTUNE',w*.3,h/2+4);c.font=FH(700,64);c.fillText('中山海神隊',w*.74,h/2+3)}); /* 配色照社旗：深藍底、橘金描邊 */
+  const bm=new THREE.MeshLambertMaterial({map:bt});[-20,20].forEach(a=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(15,1.7),bm);m.position.copy(pol(a,83.9));m.position.y=.98;m.lookAt(0,.98,0);scene.add(m)})}
  const pg=new THREE.CylinderGeometry(.12,.12,11,8), pm=lam('#f2d12b');
  [U1,U3].forEach(u=>{const p=new THREE.Mesh(pg,pm);p.position.copy(u).multiplyScalar(84.4);p.position.y=5.5;scene.add(p)});
  const ct=ctex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='rgba(70,76,80,1)';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(w,h);c.moveTo(w,0);c.lineTo(0,h);c.stroke()},[46,8]);
@@ -441,7 +445,7 @@ const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2
   const sm=lam('#a7b0b5');
   for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(16,.5,1.2),sm);s.position.set(0,.25+i*.5,i*1.2);st.add(s)}
   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.8,.35),lam('#ffffff'),48); const m4=new THREE.Matrix4(), col=new THREE.Color();
-  const pal=['#c8312b','#2257c4','#f6f4ec','#e6c229','#2b2b2b','#7a4dc0','#3f9a5a','#e07a2f'];
+  const pal=['#1d3461','#1d3461','#f6f4ec','#5b9bd5','#1d3461','#c8312b','#f6f4ec','#2b2b2b']; /* 看台多半是海神隊的深藍、白 */
   for(let i=0;i<48;i++){const row=i%4, x=-7.3+Math.floor(i/4)*1.3+rnd()*.4; m4.makeTranslation(x,.5+row*.5+.4,row*1.2); crowd.setMatrixAt(i,m4); crowd.setColorAt(i,col.set(pal[(rnd()*pal.length)|0]))}
   st.add(crowd); scene.add(st);
  });
@@ -470,7 +474,10 @@ const PG={leg:new THREE.CapsuleGeometry(.085,.62,4,8).translate(0,-.395,0),torso
 const blobTex=ctex(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
 const blobM=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
 const SKIN=['#e2b48f','#c99470','#a8754f','#d8a27c'].map(c=>lam(c));
-const TEAM={def:{shirt:lam('#c8312b'),pants:lam('#efece4'),cap:lam('#9e1f1a')},off:{shirt:lam('#2257c4'),pants:lam('#8f969e'),cap:lam('#16264a')},ump:{shirt:lam('#1f2a36'),pants:lam('#59606a'),cap:lam('#111821')}};
+const TEAM={def:{shirt:lam('#c8312b'),pants:lam('#8f969e'),cap:lam('#9e1f1a')},off:{shirt:lam('#1d3461'),pants:lam('#eeeeea'),cap:lam('#16213f')},ump:{shirt:lam('#1f2a36'),pants:lam('#59606a'),cap:lam('#111821')}};
+/* 隊服：「你」這一方永遠穿中山海神（深藍上衣、白褲、深藍帽），對手穿紅衣灰褲。守備課整隊換邊 */
+const KIT={nep:['#1d3461','#eeeeea','#16213f'],opp:['#c8312b','#8f969e','#9e1f1a']};
+function dressTeams(sc){const d=!!(sc&&sc.def);for(const [t,k] of [['off',d?'opp':'nep'],['def',d?'nep':'opp']]){const T=TEAM[t],c=KIT[k];T.shirt.color.set(c[0]);T.pants.color.set(c[1]);T.cap.color.set(c[2])}}
 const gloveM=lam('#6b3d1f'), batM=lam('#b9c2c9');
 const ghostM=new THREE.MeshBasicMaterial({color:'#ffe14d',transparent:true,opacity:.6,depthWrite:false});
 let skinI=0;
@@ -715,8 +722,8 @@ let state='menu', lesson=null, cur=null, play=null, gt=-3, prevGt=-3, tScale=1, 
 
 
 menuP.draw=(c,p,W,H)=>{bg(c,W,H);const pad=48;let y=46;
- c.fillStyle=ACC;c.font=FB(700,28);c.textAlign='left';c.textBaseline='top';c.fillText(lang==='zh'?'中山海神隊｜慢速壘球訓練':'ZHONGSHAN POSEIDON · SLOW-PITCH',pad,y-14);y+=22; /* 隊名：手機上原本整個 App 看不到 */
- c.fillStyle=INK;c.font=FH(700,74);c.textAlign='left';c.textBaseline='top';c.fillText(tx(S.title),pad,y);y+=84;
+ c.fillStyle=ACC;c.font=FB(700,28);c.textAlign='left';c.textBaseline='top';c.fillText(lang==='zh'?'跑壘判斷力｜海神專屬訓練':'BASERUNNING IQ · NEPTUNE TEAM TRAINING',pad,y-14);y+=22; /* 隊名：手機上原本整個 App 看不到 */
+ c.fillStyle=INK;c.font=FH(700,74);c.textAlign='left';c.textBaseline='top';c.fillText(TEAMN(),pad,y,W-pad*2);y+=84; /* 隊名當大標：打開就知道是海神隊自己的訓練 */
  c.font=FB(400,28);c.fillStyle=MUTED;y=para(c,tx(S.sub),pad,y,W-pad*2,36)+16;
  /* 練習足跡：練了幾天、28 題答對過幾題（只算這支手機） */
  if(days.length||cards){const g=SC.filter(x=>got[x.id]).length;c.fillStyle=ACC;c.font=FB(600,28);c.textAlign='left';c.textBaseline='top';if(days.length){const un=g>0&&g<SC.length&&!vrMode,t=(lang==='zh'?`已練 ${days.length} 天・答對過 ${g}/${SC.length} 題`:`${days.length}d · ${g}/${SC.length} solved`)+(un?' ›':''),hov=p.hover==='unsolved';if(hov)c.fillStyle='#ffffff';c.fillText(t,pad,y-4);
@@ -846,7 +853,7 @@ function askHolder(){return new Promise(res=>{const f=$('#namebox'),i=$('#nm');i
  const done=v=>{i.blur();f.hidden=true;try{scrollTo(0,0)}catch(e){}setTimeout(onResize,150);f.onsubmit=null;$('#nmskip').onclick=$('#nmx').onclick=null;res(v)};$('#nmx').onclick=()=>done(null);f.onsubmit=e=>{e.preventDefault();holder=i.value.trim().slice(0,12);save();done(holder)};$('#nmskip').onclick=()=>done('')})}
 /* 分享戰績文字：手機叫出分享（可選 LINE），不支援就複製到剪貼簿 */
 async function shareScore(){const s=lesson.sum,L=LESSONS[lesson.i],wn=warmStreak(),zh=lang==='zh',name=lesson.warm?tx(S.warm):tx(L.t);
- const t=(zh?`中山海神隊・跑壘判斷力｜${name} ${s.ok}/${s.n}`:`Zhongshan Poseidon · Baserunning IQ | ${name} ${s.ok}/${s.n}`)+(s.avg!=null?(zh?`（平均 ${s.avg.toFixed(1)} 秒）`:` (avg ${s.avg.toFixed(1)} s)`):'')+(wn>1?(zh?`・暖身連續 ${wn} 天`:` · ${wn}-day warm-up streak`):'')+(zh?'\n一起來練：':'\nTrain with us: ')+location.origin+location.pathname;
+ const t=(zh?`中山海神隊・跑壘判斷力｜${name} ${s.ok}/${s.n}`:`Zhongshan Neptune · Baserunning IQ | ${name} ${s.ok}/${s.n}`)+(s.avg!=null?(zh?`（平均 ${s.avg.toFixed(1)} 秒）`:` (avg ${s.avg.toFixed(1)} s)`):'')+(wn>1?(zh?`・暖身連續 ${wn} 天`:` · ${wn}-day warm-up streak`):'')+(zh?'\n一起來練：':'\nTrain with us: ')+location.origin+location.pathname;
  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t);toast(zh?'已複製，可以貼到 LINE 群組':'Copied. Paste it in the team chat.')}catch(e){openShareBox(t)}}
 /* 分享和複製都被擋（LINE 內建瀏覽器常見）：開一張可以選取的文字框＋「傳到 LINE」 */
@@ -863,7 +870,7 @@ async function shareBlame(sv){const who=await askHolder();if(who===null)return;c
  /* 右下角成績章 */
  c.save();c.translate(x+w-150,y+h-150);c.rotate(-.12);c.strokeStyle='#b3261e';c.fillStyle='#b3261e';c.lineWidth=5;c.beginPath();c.arc(0,0,92,0,Math.PI*2);c.stroke();c.lineWidth=2;c.beginPath();c.arc(0,0,82,0,Math.PI*2);c.stroke();
  c.textAlign='center';c.textBaseline='middle';c.font=FH(700,54);c.fillText('10/10',0,-12);c.font=FB(700,20);c.fillText(lang==='zh'?'實戰速度全對':'GAME SPEED',0,28);if(s.avg!=null){c.font=FB(600,18);c.fillText(`${lang==='zh'?'平均':'avg'} ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,0,52)}c.restore();
- c.fillStyle=DARK;c.textAlign='left';c.textBaseline='alphabetic';c.font=FH(700,26);c.fillText(lang==='zh'?'中山海神隊・跑壘判斷力':'Zhongshan Poseidon · Baserunning IQ',x+40,y+h-58);c.font=FB(600,20);c.fillText((location.host+location.pathname).replace(/index\.html$/,''),x+40,y+h-30,w-280); /* 網址印在卡上：LINE 只傳圖時，隊友也知道去哪裡練 */
+ c.fillStyle=DARK;c.textAlign='left';c.textBaseline='alphabetic';c.font=FH(700,26);c.fillText(lang==='zh'?'中山海神隊・跑壘判斷力':'Zhongshan Neptune · Baserunning IQ',x+40,y+h-58);c.font=FB(600,20);c.fillText((location.host+location.pathname).replace(/index\.html$/,''),x+40,y+h-30,w-280); /* 網址印在卡上：LINE 只傳圖時，隊友也知道去哪裡練 */
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;
  try{const file=new File([blob],'blame-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:tx(S.shareTxt)+'\n'+location.origin+location.pathname});return}}catch(e){if(e&&e.name==='AbortError')return}
  const o=$('#shot');const du=cv.toDataURL('image/png');o.querySelector('img').src=du;$('#shsave').href=du;o.hidden=false}
@@ -888,7 +895,7 @@ function rerender(){PANELS.forEach(p=>{if(p.mesh.visible)p.render()});drawBoard(
 
 /* ---------------- scoreboard ---------------- */
 function drawBoard(){const c=board.cv.getContext('2d'),W=1024,H=448;c.fillStyle='#10241b';c.fillRect(0,0,W,H);c.strokeStyle='#e6f24a';c.lineWidth=8;c.strokeRect(10,10,W-20,H-20);
- c.fillStyle=ACC;c.font=FH(700,74);c.textAlign='center';c.textBaseline='top';c.fillText(tx(S.title),W/2,34);
+ c.fillStyle=ACC;c.font=FH(700,74);c.textAlign='center';c.textBaseline='top';c.fillText(lang==='zh'?'中山海神 NEPTUNE':'ZHONGSHAN NEPTUNE',W/2,34,W-80);
  const sc=cur?.sc;c.font=FH(700,58);c.textAlign='left';c.fillStyle=INK;c.fillText(tx(S.outs).toUpperCase(),70,170);
  for(let i=0;i<3;i++){c.beginPath();c.arc(330+i*90,200,30,0,Math.PI*2);c.fillStyle=sc&&i<sc.outs?'#ff5a3c':'#2a3a33';c.fill()}
  if(lesson){const ok=lesson.results.filter(r=>r.ok).length;c.fillStyle=INK;c.textAlign='left';c.fillText(lang==='zh'?`第 ${Math.max(1,lesson.idx+1)} / ${lesson.list.length} 球`:`PLAY ${Math.max(1,lesson.idx+1)} / ${lesson.list.length}`,70,290);c.textAlign='right';c.fillStyle=ACC;c.fillText(lang==='zh'?`答對 ${ok}`:`RIGHT ${ok}`,W-70,290)}
@@ -1044,7 +1051,7 @@ function startLesson(i,ids){if(ids){lesson={i,list:ids.map(id=>SC.find(s=>s.id==
  const list=LESSONS[i].test?shuffle(SC.slice()).slice(0,10):SC.filter(s=>s.L===i);lesson={i,list,idx:-1,results:[]};markHist();state='rules';drawBoard();showUI({card:'rules'})}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nextPlay(){if(fade.dir===1)return; /* 換球的黑幕中再點一次不會跳過一題 */lesson.idx++;if(lesson.idx>=lesson.list.length)return finish();setupPlay(lesson.list[lesson.idx])}
-function setupPlay(sc,o={}){blink(()=>{tScale=1;slowUntil=0;cur={sc,auto:!!o.auto,choice:null,rt:null,fromSum:!!o.fromSum,ci:o.ci};play=buildPlay(sc,null,Infinity);clearCalls();setRig(sc.def?defCam(sc):BASE[sc.you].clone(),BASE.B0);
+function setupPlay(sc,o={}){blink(()=>{tScale=1;slowUntil=0;cur={sc,auto:!!o.auto,choice:null,rt:null,fromSum:!!o.fromSum,ci:o.ci};play=buildPlay(sc,null,Infinity);dressTeams(sc);clearCalls();setRig(sc.def?defCam(sc):BASE[sc.you].clone(),BASE.B0);
  /* 看正確示範：手機/電腦改用本壘後上方的轉播視角，傳球、封殺、跑者一次看完（第 4 課看指導員維持第一人稱；VR 不動） */
  const bc=o.auto&&!vrMode&&!sc.coach;cur.bc=bc;bcCut=0;if(bc)bcCam(); /* 直式畫面較窄：鏡頭拉遠拉高，一、三壘都在畫面內 */
  ghostSize(); /* 轉播視角離 30 公尺，「你」標籤放大 */drawBoard();choiceP.sel=null;
@@ -1077,7 +1084,7 @@ function act(id){sfx.init();
  if(id==='brag')return shareScore();
  if(id==='unsolved')return startUnsolved();
  if(id==='pv'||id==='nv'){const n=cur.ci+(id==='pv'?-1:1);if(lesson&&lesson.results[n])act('chip'+n);return}
- if(/^chip\d+$/.test(id)){const r=lesson&&lesson.results[+id.slice(4)];if(!r)return;cur={sc:SC.find(x=>x.id===r.id),auto:false,choice:r.choice,rt:r.rt,fromSum:true,ci:+id.slice(4)};state='result';showUI({card:'result'});return}
+ if(/^chip\d+$/.test(id)){const r=lesson&&lesson.results[+id.slice(4)];if(!r)return;cur={sc:SC.find(x=>x.id===r.id),auto:false,choice:r.choice,rt:r.rt,fromSum:true,ci:+id.slice(4)};dressTeams(cur.sc);state='result';showUI({card:'result'});return}
  if(id==='sum'){state='summary';showUI({card:'summary'});return}
  switch(id){case'check':markHist();state='check';showUI({card:'check'});break;case'lang':setLang(lang==='zh'?'en':'zh');break;
   case'menu':goMenu();break;case'start':nextPlay();break;case'play':startPitch();break;
