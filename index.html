@@ -34,7 +34,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #load small{display:block;font:400 14px Barlow,sans-serif;color:#cfe0d6;margin-top:4px}
 #sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,20,14,.6);padding:16px}
 #shot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,20,14,.88);padding:16px;z-index:5}#shot[hidden]{display:none}#namebox{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,20,14,.9);padding:24px;z-index:6}#namebox[hidden]{display:none}#sharebox{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,20,14,.9);padding:24px;z-index:6}#sharebox[hidden]{display:none}#sharebox textarea{font:500 17px Barlow,"Noto Sans TC",sans-serif;width:min(340px,100%);padding:10px;border-radius:10px;border:2px solid var(--acc);background:#0c3326;color:var(--ink);resize:none}#sharebox div{display:flex;gap:12px}#shline{background:#06c755;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;text-decoration:none;font-size:17px}#namebox label{font-size:19px;text-align:center}#namebox input{font:600 24px Barlow,"Noto Sans TC",sans-serif;width:min(320px,100%);padding:10px 14px;border-radius:10px;border:2px solid var(--acc);background:#0c3326;color:var(--ink);text-align:center}#namebox div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#nmok{background:var(--acc);color:#10261d;font-weight:700}#shot img{max-width:100%;max-height:70vh;border-radius:14px}#shot p{margin:0;font-size:18px;text-align:center}#shot .row{display:flex;gap:12px}#shsave{background:var(--acc);color:#10261d;font-weight:700;padding:10px 18px;border-radius:12px;text-decoration:none;font-size:17px}
-#sheet[hidden]{display:none}body.noxr #sh-vr{display:none}
+#sheet[hidden]{display:none}
+#wallet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,20,14,.9);padding:16px;z-index:6}#wallet[hidden],#stamp[hidden]{display:none}
+#wallet .in{background:#0c3326;border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:20px}
+#wallet h2{font:700 30px/1.1 "Barlow Condensed","Noto Sans TC",sans-serif;margin:0}#wsl{margin:4px 0 12px;color:var(--acc);font-weight:700}#wnote{font-size:15px;color:#cfe0d6;margin:12px 0}#wx{position:sticky;bottom:0;width:100%;background:var(--acc);color:#10261d;border:0;border-radius:12px;font-weight:700;font-size:18px;padding:12px 0;box-shadow:0 -10px 16px #0c3326}
+.wc{background:var(--cc);color:#10261d;border-radius:14px;padding:12px 14px;margin:10px 0}.wc.off{opacity:.45}.wt{font:700 26px/1.1 "Barlow Condensed","Noto Sans TC",sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wt small{font:700 15px Barlow,sans-serif}
+.wm{font-size:15px;font-weight:600;margin:4px 0}.wr{font-size:16px}.wb{display:flex;gap:10px;margin-top:10px}.wb button{flex:1;background:#10261d;color:#fff;border:0;border-radius:10px;font-weight:700;font-size:18px;padding:10px 0}.wb button+button{background:rgba(16,38,29,.18);color:#10261d}.wb button.warn{background:#b3261e}
+#stamp{position:fixed;inset:0;display:grid;place-items:center;background:var(--cc);color:#10261d;z-index:8;padding:20px;text-align:center}
+#stamp .in{max-width:520px;width:100%}#stt{font:800 64px/1 "Barlow Condensed","Noto Sans TC",sans-serif}#stn{font-weight:700;font-size:18px;margin:8px 0}#stnote{font-size:17px;margin-top:6px}#str{font-size:20px;font-weight:600}
+#stk{display:inline-block;margin:28px 0 18px;padding:10px 26px;border:7px double #b3261e;border-radius:18px;color:#b3261e;font:900 64px/1 "Barlow Condensed","Noto Sans TC",sans-serif;transform:rotate(-10deg)}#stk.go{animation:stp .45s cubic-bezier(.2,1.6,.4,1)}@keyframes stp{from{transform:rotate(-10deg) scale(2.6);opacity:0}to{transform:rotate(-10deg) scale(1);opacity:1}}
+#stc{font:700 30px Barlow,sans-serif;font-variant-numeric:tabular-nums}#stsl{font-weight:700;margin:10px 0 18px}#stok{background:#10261d;color:#fff;border:0;border-radius:12px;font-size:20px;font-weight:700;padding:12px 40px}body.noxr #sh-vr{display:none}
 #sheet .in{background:#0c3326;border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:100%;overflow:auto;padding:22px 24px}
 #sheet h2{font:700 32px/1.05 "Barlow Condensed","Noto Sans TC",sans-serif;margin:0 0 6px}
 #sheet h3{font:700 20px/1.2 "Barlow Condensed","Noto Sans TC",sans-serif;margin:18px 0 6px;color:var(--acc)}
@@ -67,6 +76,8 @@ window.addEventListener('error',e=>{if(window.__booted||(e.filename&&!e.filename
 </header>
 <div id="sharebox" hidden><textarea id="shtx" readonly rows="4"></textarea><div><a id="shline" target="_blank" rel="noopener" data-zh="傳到 LINE">Send via LINE</a><button type="button" id="shcp" data-zh="複製文字">Copy</button><button type="button" id="shx" data-zh="關閉">Close</button></div></div><form id="namebox" hidden><label for="nm" data-zh="嫁禍卡上要寫誰？（名字或背號，可留空）">Whose card is this? (name or number, optional)</label><input id="nm" maxlength="12" autocomplete="nickname" enterkeyhint="done"><div><button type="button" id="nmx" data-zh="取消">Cancel</button><button type="button" id="nmskip" data-zh="不寫，直接分享">Skip</button><button type="submit" id="nmok" data-zh="分享">Share</button></div></form>
 <div id="shot" hidden><img alt=""><p data-zh="長按圖片 → 儲存或分享到 LINE 群組">Long-press the image to save or share it</p><div class="row"><a id="shsave" download="blame-card.png" data-zh="儲存圖片">Save image</a><button type="button" data-zh="關閉">Close</button></div></div>
+<div id="wallet" hidden><div class="in"><h2 id="wh"></h2><p id="wsl"></p><div id="wlist"></div><p id="wnote"></p><button type="button" id="wx"></button></div></div>
+<div id="stamp" hidden><div class="in"><div id="stt"></div><div id="stn"></div><div id="str"></div><div id="stnote"></div><div id="stk"></div><div id="stc"></div><p id="stsl"></p><button type="button" id="stok"></button></div></div>
 <div id="load">中山海神隊・球場準備中…<small>第一次載入約 1 MB</small></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
   <div class="in">
@@ -106,7 +117,7 @@ const $=s=>document.querySelector(s);
 const V3=THREE.Vector3, DEG=Math.PI/180;
 
 /* ---------------- text ---------------- */
-let lang='en', best={}, cards=0, miss={}, holder='', days=[], got={}, wdays=[], lastCard=null;
+let lang='en', best={}, cards=0, miss={}, holder='', days=[], got={}, wdays=[], lastCard=null, wallet=[];
 const tx=o=>o==null?'':(typeof o==='string'?o:(o[lang]??o.en));
 const TEAMN=()=>lang==='zh'?'中山海神隊':'Zhongshan Neptune';
 const S={
@@ -151,6 +162,8 @@ const S={
  share:{en:'Share card',zh:'分享嫁禍卡'}, shareTxt:{en:'I went 10 for 10 on the game-speed test. Blame Card earned!',zh:'實戰速度測驗 10 題全對，嫁禍卡到手！'},
  cardAt:{en:'Earned',zh:'取得時間'},
  cardTot:{en:'Cards earned',zh:'累計張數'},
+ dodge:{en:'DODGE CARD',zh:'躲酒卡'}, dodgeRule:{en:'Skip one drink. Nobody can make you.',zh:'可以免喝一杯，任何人都不能勸。'},
+ slogan:{en:'Own the field, own the after-party.',zh:'稱霸球場，就能稱霸酒場。'},
  realMiss:{en:'Game speed is unforgiving. Ten for ten earns a Blame Card.',zh:'實戰速度不留情。十題全對才拿得到嫁禍卡。'},
 };
 const OPT={
@@ -207,12 +220,13 @@ const LESSONS=[
    [{en:'Force on? Get the lead runner',zh:'有封殺：先抓領先跑者'},{en:'Runner on 1st and a grounder: go to 2nd. Bases loaded and the ball is near home: go home.',zh:'一壘有人的滾地球傳二壘；滿壘、球離本壘近就傳本壘。'}],
    [{en:'Two outs: take the sure one',zh:'兩出局：拿最穩的出局'},{en:'Throw to 1st and the inning is over. If the batter is out at 1st, a runner crossing home does not count.',zh:'傳一壘結束這局。打者在一壘出局，三壘跑者踩回本壘也不算分。'}],
    [{en:'No chance at home? Hit the infield',zh:'本壘來不及就傳內野'},{en:'A long throw that is too late only lets the batter take an extra base. Get the ball in and keep him at 1st.',zh:'來不及的長傳只會讓打者多推進一個壘。把球傳回內野，把打者擋在一壘。'}]]},
- {test:1,lim:3.2,t:{en:'Game-day test',zh:'實戰測驗'},d:{en:'10 random plays from every lesson, less time to decide.',zh:'10 個隨機情境，決定時間更短。'},
+ {test:1,lim:3.2,t:{en:'Game-day test',zh:'實戰測驗'},d:{en:'10 random plays, less time to decide. Ten for ten earns a Dodge Card.',zh:'10 個隨機情境，決定時間更短。十題全對得「躲酒卡」。'},
   hint:null,
   rules:[
    [{en:'Ten mixed plays',zh:'十個混合情境'},{en:'Plays from every lesson in random order. You get about half the time to decide.',zh:'所有課程的情境隨機出現，決定時間大約只有一半。'}],
    [{en:'Three questions, every pitch',zh:'每球前問三件事'},{en:'How many outs? Am I forced? Where did the ball go?',zh:'幾出局？我被迫進壘嗎？球打到哪裡？'}],
-   [{en:'Target: 9 of 10',zh:'目標：十題對九題'},{en:'Hit that and you are ready for game day.',zh:'達到就可以上場比賽了。'}]]},
+   [{en:'Target: 9 of 10',zh:'目標：十題對九題'},{en:'Hit that and you are ready for game day.',zh:'達到就可以上場比賽了。'}],
+   [{en:'Ten for ten: Dodge Card',zh:'十題全對：躲酒卡'},{en:'Skip one drink at the team dinner. Anyone driving that day may swap in tea.',zh:'聚餐時可以免喝一杯。當天開車的人可以用茶代酒。'}]]},
  {test:1,real:1,lim:1.8,t:{en:'Game-speed test',zh:'實戰速度測驗'},d:{en:'No slow motion, 1.8 s to decide. Ten for ten earns a Blame Card.',zh:'畫面不放慢，1.8 秒內決定。十題全對得「嫁禍卡」。'},
   hint:null,
   rules:[
@@ -320,6 +334,18 @@ const SC=[
 {id:'d5',L:4,def:1,on:['B3'],outs:2,hit:{k:'ground',f:'SS',at:[-15,31],dur:1.1},thr:'B1',dec:.85,opts:['th1','th0'],ans:'th1',alt:{th0:'B0'},call:{th1:[['B1','out']],th0:[['B0','score',3.4],['B1','safe',3.9]]},
  why:{en:`Two outs: take the sure out at 1st and the inning is over. The runner from 3rd may cross the plate first, but when the third out is the batter at 1st, that run does not count.`,zh:`兩出局：傳一壘拿最穩的出局，這局就結束了。三壘跑者可能先踩過本壘，但第三個出局是打者在一壘被刺殺時，這分不算。`},
  w:{th0:{en:`With two outs the runner was going on contact and beat your throw home. Now the run counts and the batter is safe too.`,zh:`兩出局時跑者一擊出就衝，比你的傳球先到本壘。這分算數，打者也安全上壘。`}}},
+{id:'d6',L:4,def:1,on:['B1'],outs:1,hit:{k:'ground',f:'2B',at:[25,24],dur:2.3,amp:.3},thr:'B1',dec:1.7,opts:['th2','th1'],ans:'th1',alt:{th2:'B2'},call:{th1:[['B1','out'],['B2','safe',3.35]],th2:[['B2','safe'],['B1','safe',3.7]]},
+ why:{en:`A slow roller: you had to charge it, and by then the runner from 1st was almost at 2nd. A throw to 2nd is too late, so take the sure out at 1st. Getting the lead runner is the habit, but only when the throw can beat him.`,zh:`慢速滾地球，你要往前衝才接得到，這時一壘跑者已經快到二壘了。傳二壘來不及，就拿最穩的：傳一壘抓打者。先抓領先跑者是好習慣，但前提是傳得到。`},
+ w:{th2:{en:`The throw to 2nd was a step late. Runner safe, batter safe: no out at all, and two men on base.`,zh:`傳二壘慢了一步，跑者安全上壘，打者也上了一壘：一個出局都沒拿到，壘上還多一個人。`}}},
+{id:'d7',L:4,def:1,on:['B2'],outs:0,hit:{k:'ground',f:'P',at:[-3,13.5],dur:.75,amp:.5},thr:'B1',dec:.6,opts:['th3','th1'],ans:'th1',alt:{th3:'B3'},call:{th1:[['B1','out']],th3:[['B1','safe',3.7]]},
+ why:{en:`The runner on 2nd is not forced (nobody on 1st), so 3rd is not a force: you would need a tag, and he never left the bag. Look him back to 2nd, then take the out at 1st.`,zh:`二壘跑者沒有被迫進壘（一壘沒人），三壘不是封殺，要觸殺才算，而且他根本沒離開二壘。看他一眼把他定在二壘，再傳一壘拿打者。`},
+ w:{th3:{en:`There is no force at 3rd and the runner never moved. The throw got nothing, and the batter reached 1st for free.`,zh:`三壘沒有封殺，跑者也沒動，這一傳什麼都拿不到，打者白白上了一壘。`}}},
+{id:'d8',L:4,def:1,on:['B3'],outs:1,hit:{k:'fly',f:'LF',at:[-28,36],dur:3.4,apex:17},run:{B3:{t:3.45,to:['B0'],v:6}},thr:'B0',dec:3.0,opts:['th0','th2'],ans:'th0',alt:{th2:'B2'},call:{th0:[['B0','dp']],th2:[['B0','score',6.75]]},
+ why:{en:`A shallow fly: you are less than 40 m from home, and the runner cannot leave 3rd until you catch it. Throw home and the catcher tags him: double play. Only on a deep fly do you give up the run and throw to the infield.`,zh:`短高飛，你離本壘不到 40 公尺，三壘跑者要等你接到球才能起跑。直接傳本壘讓捕手觸殺他，就是雙殺。球打得深才放掉這分、傳回內野；打得淺就要抓他。`},
+ w:{th2:{en:`The batter was already out on the catch, so there was nobody to get at 2nd. The runner from 3rd walked home.`,zh:`打者已經被你接殺，二壘沒有人可以抓；三壘跑者輕鬆回本壘得分。`}}},
+{id:'d9',L:4,def:1,on:['B2'],outs:0,hit:{k:'line',f:'SS',at:[-13,29],dur:.45,apex:1.9},run:{B2:{t:.1,to:['B3'],v:6.3}},thr:'B2',dec:1.1,opts:['th2','th1'],ans:'th2',alt:{th1:'B1'},call:{th2:[['B2','dp']]},
+ why:{en:`You caught the line drive, so the batter is out. The runner on 2nd took off on contact and never got back: after a catch he must retouch his base. Throw to 2nd before he returns: double play.`,zh:`你接到平飛球，打者已經出局。二壘跑者一擊出就往三壘跑，沒有回壘：球被接殺後，跑者必須回原壘重新踩壘。在他回來之前傳二壘，就是雙殺。`},
+ w:{th1:{en:`The batter was already out on the catch, so the throw to 1st got nothing. The runner who left 2nd was a free double play.`,zh:`打者早就被你接殺了，傳一壘什麼都拿不到。離壘的二壘跑者本來是送你的雙殺。`}}},
 ];
 const MENU_SC={id:'menu',you:'B1',on:[],outs:0,hit:{k:'ground',f:'SS',at:[-15,30],dur:1},thr:null,dec:99,opts:[],call:{}};
 
@@ -726,10 +752,10 @@ menuP.draw=(c,p,W,H)=>{bg(c,W,H);const pad=48;let y=46;
  c.fillStyle=INK;c.font=FH(700,74);c.textAlign='left';c.textBaseline='top';c.fillText(TEAMN(),pad,y,W-pad*2);y+=84; /* 隊名當大標：打開就知道是海神隊自己的訓練 */
  c.font=FB(400,28);c.fillStyle=MUTED;y=para(c,tx(S.sub),pad,y,W-pad*2,36)+16;
  /* 練習足跡：練了幾天、28 題答對過幾題（只算這支手機） */
- if(days.length||cards){const g=SC.filter(x=>got[x.id]).length;c.fillStyle=ACC;c.font=FB(600,28);c.textAlign='left';c.textBaseline='top';if(days.length){const un=g>0&&g<SC.length&&!vrMode,t=(lang==='zh'?`已練 ${days.length} 天・答對過 ${g}/${SC.length} 題`:`${days.length}d · ${g}/${SC.length} solved`)+(un?' ›':''),hov=p.hover==='unsolved';if(hov)c.fillStyle='#ffffff';c.fillText(t,pad,y-4);
+ if(days.length||wallet.length){const g=SC.filter(x=>got[x.id]).length;c.fillStyle=ACC;c.font=FB(600,28);c.textAlign='left';c.textBaseline='top';if(days.length){const un=g>0&&g<SC.length&&!vrMode,t=(lang==='zh'?`已練 ${days.length} 天・答對過 ${g}/${SC.length} 題`:`${days.length}d · ${g}/${SC.length} solved`)+(un?' ›':''),hov=p.hover==='unsolved';if(hov)c.fillStyle='#ffffff';c.fillText(t,pad,y-4);
    /* 點這行：只練還沒答對過的題 */if(un){const tw=c.measureText(t).width;c.fillRect(pad,y+28,tw,2);p.btns.push({id:'unsolved',x:pad-8,y:y-16,w:tw+16,h:52})}}
   /* 拿過嫁禍卡：右邊一顆金色按鈕，聚餐時隨時叫出來給大家看、再分享 */
-  if(cards&&!vrMode){const t=(lang==='zh'?'嫁禍卡 ×':'Blame Card ×')+cards,hov=p.hover==='mycard';c.font=FB(700,26);const bw=c.measureText(t).width+34,bx=W-pad-bw;c.fillStyle=hov?'#ffffff':'#f2c94c';rr(c,bx,y-12,bw,38,12);c.fill();c.fillStyle=DARK;c.textAlign='center';c.textBaseline='middle';c.fillText(t,bx+bw/2,y+8);c.textAlign='left';c.textBaseline='top';p.btns.push({id:'mycard',x:bx,y:y-18,w:bw,h:44})}y+=58}
+  if(wallet.length&&!vrMode){const nb=wallet.filter(e=>e.t==='b'&&live(e)).length,nd=wallet.filter(e=>e.t==='d'&&live(e)).length,zh=lang==='zh',t=nb||nd?[nb?(zh?'嫁禍卡 ×':'Blame ×')+nb:'',nd?(zh?'躲酒卡 ×':'Dodge ×')+nd:''].filter(Boolean).join(zh?'・':' · '):(zh?'卡夾':'Cards'),hov=p.hover==='mycard';c.font=FB(700,26);const bw=c.measureText(t).width+34,bx=W-pad-bw;c.fillStyle=hov?'#ffffff':'#f2c94c';rr(c,bx,y-12,bw,38,12);c.fill();c.fillStyle=DARK;c.textAlign='center';c.textBaseline='middle';c.fillText(t,bx+bw/2,y+8);c.textAlign='left';c.textBaseline='top';p.btns.push({id:'mycard',x:bx,y:y-18,w:bw,h:44})}y+=58}
  const newbie=!days.length&&!Object.keys(best).length&&!wdays.length; /* 第一次打開：第 1 課亮黃色當主按鈕，暖身先退到次要 */
  const bottomH=96, gap=12, NL=LESSONS.length, rowH=(H-y-bottomH-50-gap*(NL-1))/NL;
  const mast=i=>{const b=best[i],L=LESSONS[i];return !!b&&(L.test&&!L.real?b.ok>=9:b.ok>=b.n)},nextI=LESSONS.findIndex((L,i)=>!mast(i)); /* 第一個還沒過關的課＝建議下一步（第 6 課測驗 9/10 就算過） */
@@ -817,7 +843,7 @@ const CARD={
   let fs=W<1000?40:31;for(;fs>=22;fs-=1.5){c.font=FB(400,fs);const h=fs*1.4+measure(c,tx(sc.why),W-pad*2,fs*1.34)+(wt?fs*2.2+measure(c,wt,W-pad*2,fs*1.34):0);if(y+14+h<=by-16)break}
   y+=14;c.textAlign='left';c.textBaseline='top';c.fillStyle=ACC;c.font=FH(700,fs*1.15);c.fillText(tx(S.why),pad,y);y+=fs*1.4;c.fillStyle=INK;c.font=FB(400,fs);y=para(c,tx(sc.why),pad,y,W-pad*2,fs*1.34);
   if(wt){y+=fs*.8;c.fillStyle=BAD;c.font=FH(700,fs*1.15);c.fillText(tx(S.would),pad,y);y+=fs*1.4;c.fillStyle=MUTED;c.font=FB(400,fs);para(c,wt,pad,y,W-pad*2,fs*1.34)}},
- summary(c,p,W,H){const L=LESSONS[lesson.i],s=lesson.sum,test=!!L.test,last=lesson.i>=LESSONS.length-1,won=L.real&&s.ok===s.n&&!lesson.drill;let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';const reDrill=lesson.drill&&!lesson.fresh&&!lesson.uFirst; /* 暖身本身也是抽題（drill），fresh＝今天這一輪 */c.fillText((lesson.warm?(lesson.unsolved?(lang==='zh'?'還沒答對過的題':'Unsolved plays'):tx(S.warm)):tx(L.t))+(reDrill?tx(S.drillT):''),pad,y);
+ summary(c,p,W,H){const L=LESSONS[lesson.i],s=lesson.sum,test=!!L.test,last=lesson.i>=LESSONS.length-1,won=!!(s.card&&!s.card.capped);let y=44;c.fillStyle=ACC;c.font=FH(700,30);c.textAlign='left';c.textBaseline='top';const reDrill=lesson.drill&&!lesson.fresh&&!lesson.uFirst; /* 暖身本身也是抽題（drill），fresh＝今天這一輪 */c.fillText((lesson.warm?(lesson.unsolved?(lang==='zh'?'還沒答對過的題':'Unsolved plays'):tx(S.warm)):tx(L.t))+(reDrill?tx(S.drillT):''),pad,y);
   /* 測驗／暖身：右上角「分享戰績」小按鈕（拿到嫁禍卡的另有分享卡） */
   if((test||lesson.warm)&&(!lesson.drill||lesson.fresh)&&!won&&!vrMode){const t=lang==='zh'?'分享戰績 ›':'Share score ›',hov=p.hover==='brag';c.font=FB(700,26);const bw=c.measureText(t).width+30,bx=W-pad-bw;c.fillStyle=hov?ACC:'rgba(230,242,74,.16)';rr(c,bx,y-6,bw,44,12);c.fill();c.lineWidth=2.5;c.strokeStyle=ACC;c.stroke();c.fillStyle=hov?DARK:ACC;c.textBaseline='middle';c.fillText(t,bx+15,y+16);c.textBaseline='top';p.btns.push({id:'brag',x:bx,y:y-12,w:bw,h:56})}
   y+=42;
@@ -833,9 +859,9 @@ const CARD={
   if(chips.length){c.fillStyle=MUTED;c.font=FB(400,nar?29:24);c.fillText(tx(S.chipHint),pad,y);y+=46}
   const nx=!last&&!lesson.warm?[['nextL',tx(S.nextL),true]]:[['menu',tx(S.menu),true]];const miss=s.ok<s.n&&!vrMode; /* 有錯題：主按鈕改「重練錯題」；手機左上已有回選單，所以拿掉選單鈕 */
   const noRetry=a=>lesson.unsolved&&SC.every(x=>got[x.id])?a.filter(b=>b[0]!=='retry'):a; /* 全部答對過了：不留會彈回選單的「再練一次」 */
-  const by=cardButtons(c,p,W,H,noRetry(miss?[['drill',tx(S.drill),true],['retry',tx(S.retry)],nx[0].slice(0,2)]:[['retry',tx(S.retry)],...(won&&!vrMode?[['share',tx(S.share),true]]:!last&&!lesson.warm?[['menu',tx(S.menu)]]:[]),...(won&&!vrMode?[nx[0].slice(0,2)]:nx)]));
-  if(won){drawBlame(c,pad,y,W-pad*2,Math.min(by-24-y,340),s);return}
-  c.fillStyle=INK;c.font=FB(400,32);const msg=lesson.unsolved&&s.ok===s.n?{zh:'這幾題都答對了！',en:'All of these solved!'}:lesson.warm&&!reDrill&&s.ok===s.n?S.warmOK:lesson.warm&&reDrill&&s.ok===s.n?{zh:'錯的都補回來了！明天再來暖身。',en:'All fixed. See you tomorrow.'}:L.real&&s.n-s.ok===1?{zh:'就差 1 題就拿到嫁禍卡！趁手感還在，再拚一次。',en:'One play short of a Blame Card. Go again while it is fresh.'}:L.real?S.realMiss:test&&!lesson.warm?(s.ok>=9?S.ready:s.ok===8?{zh:'就差 1 題就達標（9/10）！再試一次。',en:'One short of 9/10. Try once more.'}:S.review):(s.ok===s.n?S.perfect:s.ok/s.n<.6?S.low:S.good);y=para(c,tx(msg),pad,y,W-pad*2,42);
+  const by=cardButtons(c,p,W,H,noRetry(miss?[['drill',tx(S.drill),true],['retry',tx(S.retry)],nx[0].slice(0,2)]:[['retry',tx(S.retry)],...(won&&!vrMode?[['share',lang==='zh'?'分享'+tx(CARDT[s.card.t].n):'Share card',true]]:!last&&!lesson.warm?[['menu',tx(S.menu)]]:[]),...(won&&!vrMode?[nx[0].slice(0,2)]:nx)]));
+  if(won){drawCard(c,pad,y,W-pad*2,Math.min(by-24-y,360),s.card);return}
+  c.fillStyle=INK;c.font=FB(400,32);const msg=s.card&&s.card.capped?{zh:`全對！今天已經拿過${tx(CARDT[s.card.t].n)}了，明天再來拿。`,en:'Ten for ten! You already got this card today. Come back tomorrow.'}:lesson.unsolved&&s.ok===s.n?{zh:'這幾題都答對了！',en:'All of these solved!'}:lesson.warm&&!reDrill&&s.ok===s.n?S.warmOK:lesson.warm&&reDrill&&s.ok===s.n?{zh:'錯的都補回來了！明天再來暖身。',en:'All fixed. See you tomorrow.'}:L.real&&s.n-s.ok===1?{zh:'就差 1 題就拿到嫁禍卡！趁手感還在，再拚一次。',en:'One play short of a Blame Card. Go again while it is fresh.'}:L.real?S.realMiss:test&&!lesson.warm?(s.ok===s.n-1?{zh:'可以上場了！再拚一次全對，躲酒卡就到手。',en:'Game-ready. One more perfect run earns a Dodge Card.'}:s.ok>=9?S.ready:s.ok===8?{zh:'就差 1 題就達標（9/10）！再試一次。',en:'One short of 9/10. Try once more.'}:S.review):(s.ok===s.n?S.perfect:s.ok/s.n<.6?S.low:S.good);y=para(c,tx(msg),pad,y,W-pad*2,42);
   if(lesson.unsolved){const g=SC.filter(x=>got[x.id]).length;y+=6;c.fillStyle=ACC;c.font=FB(700,30);c.fillText(lang==='zh'?`總進度：答對過 ${g}/${SC.length} 題`:`Overall: ${g}/${SC.length} solved`,pad,y);y+=46}
   if(lesson.allSolved){const t=lang==='zh'?`★ ${SC.length} 題全部答對過了！`:`★ All ${SC.length} plays solved!`;y+=12;c.font=FB(800,nar?32:30);const tw=Math.min(W-pad*2,c.measureText(t).width+36);c.fillStyle='#f2c94c';rr(c,pad,y,tw,54,14);c.fill();c.fillStyle=DARK;c.textBaseline='middle';c.fillText(t,pad+18,y+28,tw-36);c.textBaseline='top';y+=66}
   /* 測驗／暖身錯的題目，指回它們所屬的課（第幾課錯幾題） */
@@ -849,7 +875,7 @@ const CARD={
 /* 把嫁禍卡畫成一張 PNG：手機支援就叫出系統分享（可選 LINE），不支援就顯示圖片讓人長按存檔 */
 /* 分享前問一次持卡人（預填上次的名字，只存在這支手機） */
 $('#shx').onclick=()=>{$('#sharebox').hidden=true};$('#shcp').onclick=()=>{const ta=$('#shtx');ta.focus();ta.select();ta.setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?(lang==='zh'?'已複製，可以貼到 LINE 群組':'Copied.'):(lang==='zh'?'請長按文字，選「全選」再複製':'Long-press the text to copy it.'))};$('#shline').onclick=()=>{setTimeout(()=>{$('#sharebox').hidden=true},300)};
-function askHolder(){return new Promise(res=>{const f=$('#namebox'),i=$('#nm');i.value=holder;f.hidden=false;setTimeout(()=>i.focus(),50);
+function askHolder(t){return new Promise(res=>{const f=$('#namebox'),i=$('#nm');i.value=holder;$('#namebox label').textContent=lang==='zh'?`${tx(CARDT[t||'b'].n)}上要寫誰？（名字或背號，可留空）`:'Whose card is this? (name or number, optional)';f.hidden=false;setTimeout(()=>i.focus(),50);
  const done=v=>{i.blur();f.hidden=true;try{scrollTo(0,0)}catch(e){}setTimeout(onResize,150);f.onsubmit=null;$('#nmskip').onclick=$('#nmx').onclick=null;res(v)};$('#nmx').onclick=()=>done(null);f.onsubmit=e=>{e.preventDefault();holder=i.value.trim().slice(0,12);save();done(holder)};$('#nmskip').onclick=()=>done('')})}
 /* 分享戰績文字：手機叫出分享（可選 LINE），不支援就複製到剪貼簿 */
 async function shareScore(){const s=lesson.sum,L=LESSONS[lesson.i],wn=warmStreak(),zh=lang==='zh',name=lesson.warm?tx(S.warm):tx(L.t);
@@ -859,26 +885,50 @@ async function shareScore(){const s=lesson.sum,L=LESSONS[lesson.i],wn=warmStreak
 /* 分享和複製都被擋（LINE 內建瀏覽器常見）：開一張可以選取的文字框＋「傳到 LINE」 */
 function openShareBox(t){const b=$('#sharebox'),ta=$('#shtx');ta.value=t;$('#shline').href='https://line.me/R/share?text='+encodeURIComponent(t);b.hidden=false;setTimeout(()=>{ta.focus();ta.select()},50)}
 function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
-async function shareBlame(sv){const who=await askHolder();if(who===null)return;const s=sv||lesson.sum,cv=document.createElement('canvas');cv.width=900;cv.height=600;const c=cv.getContext('2d');
+async function shareCard(e){if(!e)return;const T=CARDT[e.t];const who=await askHolder(e.t);if(who===null)return;const s=e,cv=document.createElement('canvas');cv.width=900;cv.height=600;const c=cv.getContext('2d');
  /* 分享用的圖：金卡撐滿整張，內容上下排開（標題→規則→茶代酒→虛線→持卡人與日期→成績章→隊名），不留大片空白 */
- c.fillStyle='#0b3024';c.fillRect(0,0,900,600);const x=24,y=24,w=852,h=552;c.fillStyle='#f2c94c';rr(c,x,y,w,h,24);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+12,y+12,w-24,h-24,16);c.stroke();
- c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,72);c.fillText(tx(S.card),x+40,y+36);
- c.font=FH(700,28);c.textAlign='right';c.fillText(`${tx(S.cardTot)} ${cards}`,x+w-40,y+62);c.textAlign='left';
- c.font=FB(700,38);let ty=para(c,tx(S.cardRule),x+40,y+130,w-80,50)+10;c.font=FB(500,30);ty=para(c,tx(S.cardNote),x+40,ty,w-80,38)+18;
+ c.fillStyle='#0b3024';c.fillRect(0,0,900,600);const x=24,y=24,w=852,h=552;c.fillStyle=T.c;rr(c,x,y,w,h,24);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+12,y+12,w-24,h-24,16);c.stroke();
+ c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,72);c.fillText(tx(T.n),x+40,y+36);
+ c.font=FH(700,28);c.textAlign='right';c.fillText(e.n,x+w-40,y+48);c.font=FB(600,22);c.fillText(`${lang==='zh'?'到期':'Expires'} ${fmtD(expAt(e))}`,x+w-40,y+84);c.textAlign='left';
+ c.font=FB(700,38);let ty=para(c,tx(T.r),x+40,y+130,w-80,50)+10;c.font=FB(500,30);ty=para(c,tx(S.cardNote),x+40,ty,w-80,38)+18;
  c.setLineDash([12,10]);c.lineWidth=3;c.beginPath();c.moveTo(x+40,ty);c.lineTo(x+w-40,ty);c.stroke();c.setLineDash([]);ty+=26;
- c.font=FH(700,40);c.fillText((lang==='zh'?'持卡人：':'Holder: ')+(who||'＿＿＿＿＿＿'),x+40,ty,w-300);c.font=FB(500,24);if(s.cardAt)c.fillText(`${tx(S.cardAt)}${lang==='zh'?'：':': '}${s.cardAt}`,x+40,ty+54);
+ c.font=FH(700,40);c.fillText((lang==='zh'?'持卡人：':'Holder: ')+(who||'＿＿＿＿＿＿'),x+40,ty,w-300);c.font=FB(500,24);c.fillText(`${tx(S.cardAt)}${lang==='zh'?'：':': '}${fmtT(e.at)}`,x+40,ty+54);c.font=FB(700,24);c.fillText(tx(S.slogan),x+40,ty+90,w-300);
  /* 右下角成績章 */
  c.save();c.translate(x+w-150,y+h-150);c.rotate(-.12);c.strokeStyle='#b3261e';c.fillStyle='#b3261e';c.lineWidth=5;c.beginPath();c.arc(0,0,92,0,Math.PI*2);c.stroke();c.lineWidth=2;c.beginPath();c.arc(0,0,82,0,Math.PI*2);c.stroke();
- c.textAlign='center';c.textBaseline='middle';c.font=FH(700,54);c.fillText('10/10',0,-12);c.font=FB(700,20);c.fillText(lang==='zh'?'實戰速度全對':'GAME SPEED',0,28);if(s.avg!=null){c.font=FB(600,18);c.fillText(`${lang==='zh'?'平均':'avg'} ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,0,52)}c.restore();
+ c.textAlign='center';c.textBaseline='middle';c.font=FH(700,54);c.fillText('10/10',0,-12);c.font=FB(700,20);c.fillText(e.t==='b'?(lang==='zh'?'實戰速度全對':'GAME SPEED'):(lang==='zh'?'實戰測驗全對':'GAME-DAY TEST'),0,28);if(s.avg!=null){c.font=FB(600,18);c.fillText(`${lang==='zh'?'平均':'avg'} ${s.avg.toFixed(1)} ${lang==='zh'?'秒':'s'}`,0,52)}c.restore();
  c.fillStyle=DARK;c.textAlign='left';c.textBaseline='alphabetic';c.font=FH(700,26);c.fillText(lang==='zh'?'中山海神隊・跑壘判斷力':'Zhongshan Neptune · Baserunning IQ',x+40,y+h-58);c.font=FB(600,20);c.fillText((location.host+location.pathname).replace(/index\.html$/,''),x+40,y+h-30,w-280); /* 網址印在卡上：LINE 只傳圖時，隊友也知道去哪裡練 */
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;
- try{const file=new File([blob],'blame-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:tx(S.shareTxt)+'\n'+location.origin+location.pathname});return}}catch(e){if(e&&e.name==='AbortError')return}
- const o=$('#shot');const du=cv.toDataURL('image/png');o.querySelector('img').src=du;$('#shsave').href=du;o.hidden=false}
-function drawBlame(c,x,y,w,h,s){c.save();c.fillStyle='#f2c94c';rr(c,x,y,w,h,22);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+10,y+10,w-20,h-20,16);c.stroke();
- let ty=y+28;c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,64);c.fillText(tx(S.card),x+32,ty);
- c.font=FH(700,30);c.textAlign='right';c.fillText(`${tx(S.cardTot)} ${cards}`,x+w-32,ty+16);c.textAlign='left';ty+=80;
- c.font=FB(600,32);ty=para(c,tx(S.cardRule),x+32,ty,w-64,40)+8;c.font=FB(400,26);ty=para(c,tx(S.cardNote),x+32,ty,w-64,34)+6;
- if(s.cardAt&&ty<y+h-44)c.fillText(`${tx(S.cardAt)}${lang==='zh'?'：':': '}${s.cardAt}`,x+32,ty);c.restore()}
+ try{const file=new File([blob],T.fn+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:(e.t==='b'?tx(S.shareTxt):(lang==='zh'?'實戰測驗 10 題全對，躲酒卡到手！':'10 for 10 on the game-day test. Dodge Card earned!'))+' '+tx(S.slogan)+'\n'+location.origin+location.pathname});return}}catch(er){if(er&&er.name==='AbortError')return}
+ const o=$('#shot');const du=cv.toDataURL('image/png');o.querySelector('img').src=du;$('#shsave').href=du;$('#shsave').download=T.fn+'.png';o.hidden=false}
+function drawCard(c,x,y,w,h,e){const T=CARDT[e.t];c.save();c.fillStyle=T.c;rr(c,x,y,w,h,22);c.fill();c.strokeStyle=DARK;c.lineWidth=5;rr(c,x+10,y+10,w-20,h-20,16);c.stroke();
+ let ty=y+28;c.fillStyle=DARK;c.textAlign='left';c.textBaseline='top';c.font=FH(700,64);c.fillText(tx(T.n),x+32,ty);
+ c.font=FH(700,28);c.textAlign='right';c.fillText(e.n,x+w-32,ty+8);c.font=FB(600,22);c.fillText(`${lang==='zh'?'到期':'Expires'} ${fmtD(expAt(e))}`,x+w-32,ty+42);c.textAlign='left';ty+=80;
+ c.font=FB(600,32);ty=para(c,tx(T.r),x+32,ty,w-64,40)+8;c.font=FB(400,26);ty=para(c,tx(S.cardNote),x+32,ty,w-64,34)+6;
+ if(ty<y+h-44){c.font=FB(700,26);c.fillText(tx(S.slogan),x+32,ty,w-64)}c.restore()}
+/* 卡夾：每張卡有序號、取得日、30 天到期；聚餐時打開按「使用」，全螢幕蓋「已沖銷」章給大家看（只記在這支手機） */
+const CARDT={b:{n:S.card,r:S.cardRule,c:'#f2c94c',fn:'blame-card'},d:{n:S.dodge,r:S.dodgeRule,c:'#8fc8ef',fn:'dodge-card'}},DAY=864e5;
+const expAt=e=>e.at+30*DAY,live=e=>!e.u&&Date.now()<expAt(e),ymd=ts=>new Date(ts).toLocaleDateString('sv');
+const fmtD=ts=>{const d=new Date(ts);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`},fmtT=ts=>{const d=new Date(ts);return fmtD(ts)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function serial(d){const A='ACDEFGHJKMNPQRTUVWXY34679';let r='';for(let i=0;i<4;i++)r+=A[Math.random()*A.length|0];return `NEP-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${r}`}
+function newCard(t){const now=Date.now();if(wallet.some(e=>e.t===t&&ymd(e.at)===ymd(now)))return null;const e={t,at:now,u:0,n:serial(new Date(now))};wallet.push(e);if(wallet.length>60)wallet.splice(0,wallet.length-60);return e}
+const esc=v=>String(v).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function openWallet(){const zh=lang==='zh',now=Date.now(),L=wallet.slice().sort((a,b)=>(live(b)-live(a))||(b.at-a.at)).slice(0,12);
+ $('#wh').textContent=zh?'我的卡夾':'My cards';$('#wsl').textContent=tx(S.slogan);$('#wnote').textContent=(zh?'卡片只記在這支手機。聚餐時當場打開、按「使用」，蓋章給大家看。':'Cards live on this phone only. At the dinner, open the card and tap Use so everyone sees the stamp.')+' '+tx(S.cardNote);$('#wx').textContent=zh?'關閉':'Close';
+ $('#wlist').innerHTML=L.map(e=>{const i=wallet.indexOf(e),T=CARDT[e.t],ok=live(e),st=e.u?(zh?'已沖銷 ':'Used ')+fmtT(e.u):!ok?(zh?'已過期':'Expired'):(zh?'到期 ':'Expires ')+fmtD(expAt(e));
+  return `<div class="wc${ok?'':' off'}" style="--cc:${T.c}"><div class="wt">${esc(tx(T.n))}<small>${esc(e.n)}</small></div><div class="wm">${esc(zh?'取得 ':'Earned ')}${esc(fmtD(e.at))}・${esc(st)}</div><div class="wr">${esc(tx(T.r))}</div>${ok?`<div class="wb"><button type="button" data-use="${i}">${zh?'使用':'Use'}</button><button type="button" data-sh="${i}">${zh?'分享':'Share'}</button></div>`:''}</div>`}).join('')||`<p>${zh?'還沒有卡。實戰測驗或速度測驗十題全對就拿得到。':'No cards yet. Go ten for ten on a test to earn one.'}</p>`;
+ $('#wallet').hidden=false}
+$('#wx').onclick=()=>{$('#wallet').hidden=true};
+$('#wlist').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const zh=lang==='zh';
+ if(b.dataset.sh!=null){$('#wallet').hidden=true;shareCard(wallet[+b.dataset.sh]);return}
+ const e=wallet[+b.dataset.use];if(!e||!live(e))return;
+ if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent=zh?'確定使用？':'Use it?';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('warn');b.textContent=zh?'使用':'Use'},3000);return} /* 再按一次才沖銷，避免誤觸 */
+ e.u=Date.now();save();$('#wallet').hidden=true;showStamp(e);showUI({menu:true})};
+/* 沖銷畫面：卡名、序號、持卡人、規則，大紅章落下＋秒數一直跳（現場看得出不是舊截圖） */
+let stampT=0;function showStamp(e){const T=CARDT[e.t],zh=lang==='zh',o=$('#stamp');o.style.setProperty('--cc',T.c);
+ $('#stt').textContent=tx(T.n);$('#stn').textContent=e.n+(holder?(zh?'・持卡人 ':' · ')+holder:'');$('#str').textContent=tx(T.r);$('#stnote').textContent=tx(S.cardNote);$('#stk').textContent=zh?'已沖銷':'REDEEMED';$('#stok').textContent=zh?'完成':'Done';$('#stsl').textContent=tx(S.slogan);
+ const tick=()=>{const d=new Date();$('#stc').textContent=fmtD(d)+' '+d.toLocaleTimeString('zh-TW',{hour12:false})};tick();clearInterval(stampT);stampT=setInterval(tick,1000);
+ o.hidden=false;const k=$('#stk');k.classList.remove('go');void k.offsetWidth;k.classList.add('go');try{sfx.good()}catch(er){}buzz(60)}
+$('#stok').onclick=()=>{$('#stamp').hidden=true;clearInterval(stampT)};
 choiceP.draw=(c,p,W,H)=>{bg(c,W,H);if(!cur)return;const sc=cur.sc;const head=cur.auto?`${tx(S.showing)}`:(lang==='zh'?`${movShort(sc)}，${tx(S.yourCall)}`:`${movShort(sc)}: ${tx(S.yourCall)}`);
  c.fillStyle=ACC;c.font=FH(700,34);c.textAlign='left';c.textBaseline='top';c.fillText(head,pad-10,50);const fieldMap=pract()&&!sc.def&&!sc.coach&&sc.hit&&sc.hit.k!=='ground'; /* 第 4 課要看指導員，不給落點 */if(fieldMap)miniField(c,W-104,152,114,sc);else miniDiamond(c,W-84,66,32,sc);
  const n=sc.opts.length,g=18,x0=pad-24,bw=(W-x0*2-g*(n-1))/n,top=fieldMap?160:118,bh=H-top-26;const narrow=bw<330;
@@ -1074,13 +1124,13 @@ function choose(opt,auto=false){if(!auto&&(state!=='deciding'||(!popped&&opt!=='
  if(opt!=='none'&&auto&&!vrMode&&!cur.sc.coach){showUI({});hudEl.classList.remove('pulse');void hudEl.offsetWidth;hudEl.classList.add('pulse');sfx.cue()} /* 轉播視角：不跳大面板蓋住本壘，正確答案寫在上方小條 */
  else if(opt!=='none'){choiceP.sel=opt;choiceP.hover=null;showUI({choice:true});timerTrack.visible=timerBar.visible=false;sfx.click()}else showUI({});choiceHideAt=performance.now()+(auto?1800:900);drawBoard()}
 function finish(){if(lesson.sum){state='summary';showUI({card:'summary'});return}state='summary';if(lesson.warm&&lesson.fresh){const t=new Date().toLocaleDateString('sv');if(!wdays.includes(t)){wdays.push(t);if(wdays.length>60)wdays.shift()}}const r=lesson.results,n=r.length,ok=r.filter(x=>x.ok).length,rts=r.filter(x=>x.ok&&x.rt!=null).map(x=>x.rt);lesson.sum={n,ok,avg:rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:null};
- if(!lesson.drill&&LESSONS[lesson.i].real&&n>0&&ok===n){cards++;lesson.sum.cardAt=new Date().toLocaleString(lang==='zh'?'zh-TW':'en-US',{hour12:false});lastCard={cardAt:lesson.sum.cardAt,avg:lesson.sum.avg}}
+ if(!lesson.drill&&LESSONS[lesson.i].test&&n>0&&ok===n){const t=LESSONS[lesson.i].real?'b':'d',e=newCard(t);lesson.sum.card=e?Object.assign({avg:lesson.sum.avg},e):{t,capped:1};if(e&&t==='b')cards++} /* 速度測驗全對＝嫁禍卡、實戰測驗全對＝躲酒卡；同一種卡一天只發一張 */
  const b=best[lesson.i];if(!lesson.drill&&b&&ok/n>b.ok/b.n)lesson.sum.pb=`${b.ok}/${b.n}`;if(!lesson.drill&&(!b||ok/n>b.ok/b.n))best[lesson.i]={ok,n};save();showUI({card:'summary'});sfx.good()}
 function act(id){sfx.init();
  if(/^L\d$/.test(id))return startLesson(+id[1]);
  if(/^o\d$/.test(id)){if(state==='deciding'){const o=cur.sc.opts[+id[1]];if(o)choose(o)}return}
  if(/^rx\d$/.test(id))return startLesson(+id[2]);
- if(id==='mycard')return shareBlame(lastCard||{});
+ if(id==='mycard')return openWallet();
  if(id==='brag')return shareScore();
  if(id==='unsolved')return startUnsolved();
  if(id==='pv'||id==='nv'){const n=cur.ci+(id==='pv'?-1:1);if(lesson&&lesson.results[n])act('chip'+n);return}
@@ -1088,7 +1138,7 @@ function act(id){sfx.init();
  if(id==='sum'){state='summary';showUI({card:'summary'});return}
  switch(id){case'check':markHist();state='check';showUI({card:'check'});break;case'lang':setLang(lang==='zh'?'en':'zh');break;
   case'menu':goMenu();break;case'start':nextPlay();break;case'play':startPitch();break;
-  case'next':nextPlay();break;case'watch':setupPlay(cur.sc,{auto:true,fromSum:cur.fromSum,ci:cur.ci});break;case'retry':lesson.unsolved?startUnsolved():lesson.warm?startWarm():startLesson(lesson.i);break;case'warm':startWarm();break;case'share':shareBlame();break;case'drill':{const w=lesson.warm,u=lesson.unsolved;startLesson(lesson.i,lesson.results.filter(r=>!r.ok).map(r=>r.id));lesson.warm=w;lesson.unsolved=u;break}case'nextL':startLesson(Math.min(LESSONS.length-1,lesson.i+1));break}}
+  case'next':nextPlay();break;case'watch':setupPlay(cur.sc,{auto:true,fromSum:cur.fromSum,ci:cur.ci});break;case'retry':lesson.unsolved?startUnsolved():lesson.warm?startWarm():startLesson(lesson.i);break;case'warm':startWarm();break;case'share':shareCard(lesson.sum.card);break;case'drill':{const w=lesson.warm,u=lesson.unsolved;startLesson(lesson.i,lesson.results.filter(r=>!r.ok).map(r=>r.id));lesson.warm=w;lesson.unsolved=u;break}case'nextL':startLesson(Math.min(LESSONS.length-1,lesson.i+1));break}}
 function primary(){if(state==='sit')act('play');else if(state==='result')act(cur.fromSum?'sum':!cur.auto&&cur.choice!==cur.sc.ans?'watch':'next');else if(state==='rules')act('start');else if(state==='summary')act(lesson.i<LESSONS.length-1&&!lesson.warm?'nextL':'menu');else if(state==='check')act('menu');else if(state==='resolving'&&play)gt=Math.max(gt,play.tEnd)}
 function setLang(l){lang=l;save();applyLangHTML();rerender();loadFonts()}
 
@@ -1120,7 +1170,7 @@ cvs.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.c
  if(e.pointerType==='mouse'&&!drag?.moved){mouseHover=pick(rayFromEvent(e));setHover([mouseHover]);cvs.style.cursor=mouseHover&&mouseHover.b?'pointer':'grab'}});
 cvs.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const h=pick(rayFromEvent(e));if(h&&h.b)act(h.b.id);else if(state==='resolving'&&performance.now()>choiceHideAt)primary()}drag=null}); /* 結果動畫播放中點畫面＝跳過 */
 cvs.addEventListener('pointercancel',()=>{drag=null});
-addEventListener('keydown',e=>{if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}if(!$('#namebox').hidden){if(e.key==='Escape')$('#nmx').click();return}if(!$('#sharebox').hidden){if(e.key==='Escape')$('#shx').click();return}if(!$('#shot').hidden){if(e.key==='Escape')$('#shot button').click();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;sfx.init();const k=e.key;
+addEventListener('keydown',e=>{if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}if(!$('#namebox').hidden){if(e.key==='Escape')$('#nmx').click();return}if(!$('#sharebox').hidden){if(e.key==='Escape')$('#shx').click();return}if(!$('#shot').hidden){if(e.key==='Escape')$('#shot button').click();return}if(!$('#stamp').hidden){if(e.key==='Escape')$('#stok').click();return}if(!$('#wallet').hidden){if(e.key==='Escape')$('#wx').click();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;sfx.init();const k=e.key;
  if(state==='deciding'&&/^[1-4]$/.test(k)){const o=cur.sc.opts[+k-1];if(o)choose(o);return}
  if(state==='menu'&&/^[1-9]$/.test(k)&&+k<=LESSONS.length){startLesson(+k-1);return}
  if(k==='Enter'||k===' '){e.preventDefault();primary()}else if(k==='Escape'&&state!=='menu')goMenu();else if((k==='r'||k==='R')&&state==='result')act('watch');
@@ -1223,11 +1273,11 @@ function step(){const dt=Math.min(clock.getDelta(),.05);
 
 /* ---------------- boot ---------------- */
 const store={get(){try{return JSON.parse(localStorage.getItem('brIQ.v2'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('brIQ.v2',JSON.stringify(v))}catch(e){}}};
-function save(){store.set({lang,best,cards,miss,holder,days,got,wdays,lastCard})}
+function save(){store.set({lang,best,cards,miss,holder,days,got,wdays,lastCard,wallet})}
 /* 暖身連續天數：今天或昨天做過才算連著 */
 function warmStreak(){const d=new Date();const ds=k=>{const x=new Date(d);x.setDate(d.getDate()-k);return x.toLocaleDateString('sv')};let k=wdays.includes(ds(0))?0:1,n=0;while(wdays.includes(ds(k+n)))n++;return n}
 window.claude?.hot?.snapshot?.(()=>({lang,best,cards}));
-function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;miss=s.miss||{};holder=s.holder||'';days=s.days||[];got=s.got||{};wdays=s.wdays||[];lastCard=s.lastCard||null;lang=d.lang||s.lang||'zh';
+function boot(d){d=d||{};const s=store.get();best=d.best||s.best||{};cards=d.cards||s.cards||0;miss=s.miss||{};holder=s.holder||'';days=s.days||[];got=s.got||{};wdays=s.wdays||[];lastCard=s.lastCard||null;wallet=s.wallet||[];if(!s.wallet&&cards>0){for(let i=0;i<cards;i++)wallet.push({t:'b',at:Date.now(),u:0,n:serial(new Date())});save()} /* 舊版只記張數：轉成卡夾，從今天起算 30 天 */lang=d.lang||s.lang||'zh';
  applyLangHTML();onResize();play=buildPlay(MENU_SC,null,Infinity);setRig(MENU_POS,BASE.B2);drawBoard();makeGhostLabel();makeFieldTags();state='menu';showUI({menu:true});
  renderer.setAnimationLoop(frame);$('#load').hidden=true;window.__booted=true;initVR();loadFonts();loadRig();
  window.__br={speed:k=>{dbgSpeed=k},cam:(p,t)=>setRig(new V3(...p),new V3(...t)),rig:()=>RIG.ok,qdown:()=>{qualityStep();return Q.tier},info:()=>({tier:Q.tier,frame:renderer.info.render.frame,calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),state:()=>state,cur:()=>cur&&cur.sc.id,act,primary,choose:o=>choose(o),audit(){const rows=[];for(const sc of SC)for(const o of sc.opts){const tD=sc.dec+.25;const P=buildPlay(sc,o,tD);rows.push({id:sc.id,o,ans:sc.ans===o,calls:P.calls.map(c=>c.b+':'+c.ty+'@'+c.t.toFixed(2)).join(' '),ghost:Object.entries(P.gArr).map(([b,t])=>b+'@'+t.toFixed(2)).join(' '),thr:P.thr?P.thr.base+'@'+(P.thr.t0+P.thr.dur).toFixed(2):'-',end:P.tEnd.toFixed(1)})}return rows}};
